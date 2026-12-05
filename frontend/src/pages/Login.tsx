@@ -1,0 +1,58 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage } from '../api/client'
+import { login, register } from '../api/endpoints'
+import { Alert, Button, Card, Field } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
+
+export default function Login() {
+  const [isRegister, setIsRegister] = useState(false)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setError('')
+    setBusy(true)
+    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+    try {
+      const res = isRegister ? await register(data) : await login({ email: data.email, password: data.password })
+      signIn(res.user, res.token)
+      navigate(res.user.role === 'responsable' || res.user.role === 'administrateur' ? '/moderation' : '/requests')
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="mx-auto max-w-md">
+      <form onSubmit={submit} className="space-y-4">
+        <h1 className="text-2xl font-extrabold">{isRegister ? 'Créer un compte' : 'Connexion'}</h1>
+        {error && <Alert>{error}</Alert>}
+        {isRegister && (
+          <>
+            <Field label="Nom complet"><input name="name" required /></Field>
+            <Field label="Pseudonyme (affiché aux autres)"><input name="pseudonym" required pattern="[a-zA-Z0-9_\-]+" /></Field>
+            <Field label="Rôle">
+              <select name="role" defaultValue="client">
+                <option value="client">Client (diaspora)</option>
+                <option value="intervenant">Intervenant (au pays)</option>
+              </select>
+            </Field>
+            <Field label="Téléphone (jamais visible par les autres)"><input name="phone" type="tel" /></Field>
+          </>
+        )}
+        <Field label="E-mail"><input name="email" type="email" required autoComplete="email" /></Field>
+        <Field label="Mot de passe"><input name="password" type="password" minLength={8} required autoComplete={isRegister ? 'new-password' : 'current-password'} /></Field>
+        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Patientez…' : isRegister ? 'S’inscrire' : 'Se connecter'}</Button>
+        <button type="button" onClick={() => setIsRegister(!isRegister)} className="w-full text-sm text-brand-700 underline">
+          {isRegister ? 'J’ai déjà un compte' : 'Créer un compte'}
+        </button>
+      </form>
+    </Card>
+  )
+}
