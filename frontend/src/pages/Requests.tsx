@@ -25,8 +25,8 @@ export default function Requests() {
       {isLoading && <p role="status">Chargement…</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         {data?.map((r) => (
-          <Link key={r.id} to={`/requests/${r.id}`}>
-            <Card className="h-full transition hover:border-brand-500">
+          <Link key={r.id} to={`/requests/${r.id}`} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-600">
+            <Card className="h-full transition duration-200 hover:-translate-y-1 hover:border-brand-500 hover:shadow-md">
               <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">{TYPE_LABELS[r.type as RequestType] ?? r.type}</span>
               <h2 className="mt-3 text-lg font-bold">{r.title}</h2>
               <p className="mt-1 line-clamp-2 text-sm text-ink/70">{r.description}</p>

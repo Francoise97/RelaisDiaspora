@@ -17,7 +17,7 @@ export default function Home() {
       </div>
       <ol className="grid grid-cols-2 gap-3">
         {steps.map((s, i) => (
-          <li key={s} className="rounded-2xl border border-brand-100 bg-white p-5 text-center shadow-sm">
+          <li key={s} className="rounded-2xl border border-brand-100 bg-white p-5 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-500 hover:shadow-md">
             <span className="text-3xl font-extrabold text-brand-500">{i + 1}</span>
             <p className="font-semibold">{s}</p>
           </li>
