@@ -71,3 +71,7 @@ export const decideAlert = (id: number, decision: string, status: 'resolved' | '
 
 export const validateIntervenant = (userId: number) =>
   api.post(`/back-office/intervenants/${userId}/validate`).then((r) => r.data.data)
+
+// NÉCESSITE POST /missions/{id}/deliver côté backend (corps : { code })
+export const deliverMission = (missionId: string, code: string) =>
+  api.post(`/missions/${missionId}/deliver`, { code }).then((r) => r.data)
