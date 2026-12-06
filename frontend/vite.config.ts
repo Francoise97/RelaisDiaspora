@@ -9,6 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: false,
+    // les parcours Playwright (dossier e2e) ont leur propre lanceur : npm run e2e
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
   plugins: [
     react(),
@@ -24,7 +26,6 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         icons: [
-          // TODO : ajouter public/icon-192.png et public/icon-512.png (requis par Chrome pour installer la PWA)
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
