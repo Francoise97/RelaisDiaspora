@@ -80,3 +80,12 @@ export const fetchPendingIntervenants = () =>
 // NÉCESSITE POST /missions/{id}/deliver côté backend (corps : { code })
 export const deliverMission = (missionId: string, code: string) =>
   api.post(`/missions/${missionId}/deliver`, { code }).then((r) => r.data)
+
+// NÉCESSITE POST /payments/{id}/dispute côté backend (corps : { reason }) : sequestre -> contestation,
+// attente_confirmation -> litige. La machine d'états du backend les prévoit déjà, mais aucune route ne les déclenche.
+export const openDispute = (paymentId: number, reason: string) =>
+  api.post<{ data: Payment }>(`/payments/${paymentId}/dispute`, { reason }).then((r) => r.data.data)
+
+// Décision du responsable : route existante, acteur « responsable » (OTP simulé comme les autres confirmations)
+export const decideDispute = (paymentId: number, decision: 'cloture' | 'rembourse', otp: string) =>
+  api.post<{ data: Payment }>(`/payments/${paymentId}/confirm`, { actor: 'responsable', otp, decision }).then((r) => r.data.data)

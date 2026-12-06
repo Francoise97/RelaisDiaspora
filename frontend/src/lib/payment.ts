@@ -13,3 +13,23 @@ export function nextAction(status: PaymentStatus, role: string): { actor: Paymen
   if (status === 'attente_confirmation' && role === 'intervenant') return { actor: 'intervenant', label: 'Confirmer et clôturer' }
   return null
 }
+
+// ---- Litige ----
+// Le client peut contester tant que l'argent n'est pas clôturé : fonds sécurisés ou en attente de clôture.
+export function canDispute(status: PaymentStatus, role: string): boolean {
+  return role === 'client' && (status === 'sequestre' || status === 'attente_confirmation')
+}
+
+export function isDisputed(status: PaymentStatus): boolean {
+  return status === 'contestation' || status === 'litige'
+}
+
+// Seul le responsable (ou l'administrateur) tranche un litige : verser à l'intervenant ou rembourser le client.
+export type Decision = 'cloture' | 'rembourse'
+export const DECISION_LABELS: Record<Decision, string> = {
+  cloture: 'Verser à l’intervenant',
+  rembourse: 'Rembourser le client',
+}
+export function canDecide(status: PaymentStatus, role: string): boolean {
+  return isDisputed(status) && (role === 'responsable' || role === 'administrateur')
+}
