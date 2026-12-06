@@ -85,6 +85,8 @@ export type Mission = {
   client_id: number
   intervenant_id: number
   status: string
+  // Fourni par le backend au client uniquement, une fois (voir GET /missions/{id})
+  delivery_code?: string
 }
 
 export type Alert = {

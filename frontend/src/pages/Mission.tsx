@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { addStep, fetchMessages, fetchMission, postMessage } from '../api/endpoints'
+import DeliveryPanel from '../components/DeliveryPanel'
 import PaymentPanel from '../components/PaymentPanel'
 import { Alert, Button, Card } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -10,7 +11,8 @@ import { STEP_LABELS } from '../lib/types'
 const TIMELINE = ['attribuee', 'en_cours', 'preuve_deposee', 'en_route', 'livree', 'confirme']
 // Étapes que chaque rôle a le droit de déclarer (maquettes 5 et 8)
 const ACTIONS: Record<string, string[]> = {
-  intervenant: ['en_cours', 'preuve_deposee', 'en_route', 'livree'],
+  // « livree » ne se déclare plus d'un clic : l'intervenant saisit le code donné par le client
+  intervenant: ['en_cours', 'preuve_deposee', 'en_route'],
   client: ['confirme'],
 }
 
@@ -63,6 +65,7 @@ export default function Mission() {
             </div>
           )}
         </Card>
+        <DeliveryPanel missionId={id} status={mission.data?.status} role={user?.role} code={mission.data?.delivery_code} />
         <PaymentPanel missionId={id} />
       </div>
 
