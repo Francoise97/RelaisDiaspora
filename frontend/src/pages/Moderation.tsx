@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessage } from '../api/client'
-import { decideAlert, fetchAlerts, validateIntervenant } from '../api/endpoints'
+import { decideAlert, fetchAlerts, fetchPendingIntervenants, validateIntervenant } from '../api/endpoints'
 import { Alert, Button, Card, Field } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import type { Alert as AlertType } from '../lib/types'
@@ -43,6 +43,39 @@ function AlertCard({ alert }: { alert: AlertType }) {
   )
 }
 
+function PendingList() {
+  const queryClient = useQueryClient()
+  const pending = useQuery({ queryKey: ['pending-intervenants'], queryFn: fetchPendingIntervenants, retry: false })
+  const validate = useMutation({
+    mutationFn: (id: number) => validateIntervenant(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pending-intervenants'] }),
+  })
+
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">Intervenants en attente</h2>
+      <p className="text-xs text-ink/60">Vérifiez le profil, puis validez : l’intervenant pourra alors envoyer des offres.</p>
+      {pending.isLoading && <p role="status" className="mt-3 text-sm">Chargement…</p>}
+      {pending.error && (
+        <p className="mt-3 text-xs text-ink/60">Liste indisponible : le backend doit fournir GET /back-office/intervenants. Utilisez la validation par numéro ci-dessous.</p>
+      )}
+      {validate.error && <div className="mt-3"><Alert>{errorMessage(validate.error)}</Alert></div>}
+      {pending.data && !pending.data.length && <p className="mt-3 text-sm text-ink/60">Aucun intervenant en attente.</p>}
+      <ul className="mt-3 divide-y divide-brand-100">
+        {pending.data?.map((p) => (
+          <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{p.pseudonym}</p>
+              <p className="truncate text-xs text-ink/60">{p.name} · n° {p.id}</p>
+            </div>
+            <Button disabled={validate.isPending} onClick={() => validate.mutate(p.id)} aria-label={`Valider ${p.pseudonym}`}>Valider</Button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export default function Moderation() {
   const { user } = useAuth()
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: fetchAlerts })
@@ -71,8 +104,10 @@ export default function Moderation() {
       </div>
       {alerts.data && !alerts.data.length && <p className="text-ink/60">Aucune alerte.</p>}
 
+      <PendingList />
+
       <Card className="max-w-md">
-        <h2 className="text-lg font-bold">Valider un intervenant</h2>
+        <h2 className="text-lg font-bold">Valider par numéro</h2>
         <p className="text-xs text-ink/60">Un nouvel intervenant est « en attente » tant que vous ne l’avez pas validé.</p>
         {validate.error && <div className="mt-2"><Alert>{errorMessage(validate.error)}</Alert></div>}
         {validate.isSuccess && <p role="status" className="mt-2 text-sm font-semibold text-brand-700">Intervenant validé ✔</p>}
