@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { decideAlert, fetchAlerts, fetchPendingIntervenants, validateIntervenant } from '../api/endpoints'
 import { Alert, Button, Card, Field } from '../components/ui'
@@ -24,6 +25,9 @@ function AlertCard({ alert }: { alert: AlertType }) {
         </span>
       </div>
       <p className="mt-2 text-sm text-ink/70">Utilisateur #{alert.user_id}{alert.mission_id ? ` · mission #${alert.mission_id}` : ''} · {alert.reason}</p>
+      {alert.mission_id && (
+        <Link to={`/missions/${alert.mission_id}`} className="mt-2 inline-block text-sm font-semibold text-brand-700 underline">Voir la mission et le paiement</Link>
+      )}
       {open ? (
         <div className="mt-3 space-y-3">
           {decide.error && <Alert>{errorMessage(decide.error)}</Alert>}
