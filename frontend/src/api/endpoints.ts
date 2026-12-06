@@ -72,6 +72,11 @@ export const decideAlert = (id: number, decision: string, status: 'resolved' | '
 export const validateIntervenant = (userId: number) =>
   api.post(`/back-office/intervenants/${userId}/validate`).then((r) => r.data.data)
 
+// NÉCESSITE GET /back-office/intervenants?status=pending côté backend
+export type PendingIntervenant = { id: number; name: string; pseudonym: string; created_at?: string }
+export const fetchPendingIntervenants = () =>
+  api.get<{ data: PendingIntervenant[] }>('/back-office/intervenants', { params: { status: 'pending' } }).then((r) => r.data.data)
+
 // NÉCESSITE POST /missions/{id}/deliver côté backend (corps : { code })
 export const deliverMission = (missionId: string, code: string) =>
   api.post(`/missions/${missionId}/deliver`, { code }).then((r) => r.data)
