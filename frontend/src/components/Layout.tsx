@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import BackgroundCarousel from './BackgroundCarousel'
 import { useOnlineStatus } from './useOnlineStatus'
 
 const icon = (d: string) => (
@@ -45,6 +46,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
+      <BackgroundCarousel variant={pathname === '/' ? 'home' : 'page'} />
       <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="text-lg font-extrabold text-brand-700">Relais Diaspora</Link>
@@ -67,7 +69,15 @@ export default function Layout() {
           </p>
         )}
       </header>
-      <main className={`mx-auto max-w-5xl px-4 py-8 ${user ? 'pb-28 md:pb-8' : ''}`}><Outlet /></main>
+      <main
+        className={
+          pathname === '/'
+            ? `mx-auto max-w-5xl px-4 py-8 ${user ? 'pb-28 md:pb-8' : ''}`
+            : `mx-3 my-5 rounded-3xl border border-white/60 bg-white/75 p-5 shadow-lg backdrop-blur-md sm:p-8 md:mx-auto md:max-w-5xl ${user ? 'mb-28 md:mb-8' : ''}`
+        }
+      >
+        <Outlet />
+      </main>
       {user && <BottomNav role={user.role} demandesActive={demandesActive} onSignOut={signOut} />}
     </div>
   )
