@@ -29,7 +29,7 @@ export default function BackgroundCarousel({ variant }: { variant: 'home' | 'pag
 
   const overlay =
     variant === 'home'
-      ? 'bg-white/70 md:bg-gradient-to-r md:from-white/85 md:via-white/40 md:to-transparent'
+      ? 'max-md:bg-white/70 md:bg-gradient-to-r md:from-white/45 md:via-white/10 md:to-transparent'
       : 'bg-black/10'
 
   return (

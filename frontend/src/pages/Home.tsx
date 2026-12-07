@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <>
       <section className="grid min-h-[65vh] items-center gap-8 md:grid-cols-2">
-        <div>
+        <div className="rounded-3xl bg-white/65 p-6 shadow-sm backdrop-blur-md md:p-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Depuis l’étranger, agir au pays</p>
           <h1 className="mt-2 text-4xl font-extrabold leading-tight">Organisez une mission en toute confiance.</h1>
           <p className="mt-4 text-lg text-ink/90">Course, service, maison à surveiller ou suivi de chantier : vos contacts restent privés et le paiement n’est libéré qu’après votre confirmation.</p>
