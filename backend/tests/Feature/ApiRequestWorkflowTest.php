@@ -182,4 +182,42 @@ class ApiRequestWorkflowTest extends TestCase
             ->getJson("/api/v1/requests/{$demande->getKey()}")
             ->assertForbidden();
     }
+
+    public function test_profile_request_and_offer_texts_create_alerts_when_they_contain_contacts(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'email' => 'profile@example.test',
+            'mot_de_passe' => 'password123',
+            'mot_de_passe_confirmation' => 'password123',
+            'pseudo' => 'contact_me_90123456',
+            'role' => Role::Client->value,
+        ])->assertUnprocessable();
+
+        $client = User::factory()->client()->create();
+        $intervenant = User::factory()->intervenant()->create();
+        $this->actingAs($client, 'sanctum')
+            ->postJson('/api/v1/requests', [
+                'type_demande' => 'course',
+                'titre' => 'Courses de la semaine',
+                'description' => 'Mon numéro est 90 12 34 56.',
+                'lieu' => 'Lomé',
+            ])->assertUnprocessable();
+
+        $demande = Demande::create([
+            'client_id' => $client->getKey(),
+            'type_demande' => 'course',
+            'titre' => 'Courses de la semaine',
+            'lieu' => 'Lomé',
+            'statut_demande' => 'publiee',
+        ]);
+        $this->actingAs($intervenant, 'sanctum')
+            ->postJson("/api/v1/requests/{$demande->getKey()}/offers", [
+                'prix_propose' => 1000,
+                'message' => 'Écris-moi sur Telegram.',
+            ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('demandes', 1);
+        $this->assertDatabaseCount('offres', 0);
+        $this->assertDatabaseCount('alertes', 3);
+    }
 }

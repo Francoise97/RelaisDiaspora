@@ -5,6 +5,7 @@
 namespace App\Policies;
 
 use App\Enums\Role;
+use App\Enums\StatutCompte;
 use App\Modules\Identity\Models\User;
 use App\Modules\Missions\Models\Mission;
 
@@ -18,14 +19,16 @@ class MissionPolicy
 
     public function updateStatus(User $user, Mission $mission): bool
     {
-        // L'intervenant peut faire avancer les étapes
-        return $user->getKey() === $mission->intervenant_id;
+        return $user->role === Role::Intervenant
+            && $user->statut_compte === StatutCompte::Valide
+            && $user->getKey() === $mission->intervenant_id;
     }
 
     public function confirmDelivery(User $user, Mission $mission): bool
     {
         // Seul le client peut confirmer la réception
-        return $user->getKey() === $mission->demande->client_id;
+        return $user->role === Role::Client
+            && $user->getKey() === $mission->demande->client_id;
     }
 
     public function call(User $user, Mission $mission): bool
