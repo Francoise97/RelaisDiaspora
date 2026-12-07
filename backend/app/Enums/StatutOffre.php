@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/StatutOffre.php
 
 namespace App\Enums;

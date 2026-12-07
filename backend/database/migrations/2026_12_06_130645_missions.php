@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000005_create_missions_table.php
 
 use Illuminate\Database\Migrations\Migration;
@@ -21,7 +22,7 @@ return new class extends Migration
                 'en_route',
                 'livree',
                 'confirmee',
-                'annulee'
+                'annulee',
             ])->default('attribuee');
             $table->string('code_remise', 8)->unique();
             $table->timestamp('date_debut')->nullable();

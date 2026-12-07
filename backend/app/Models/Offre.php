@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Offre extends Model
 {
     protected $table = 'offre';
+
     protected $primaryKey = 'id_offre';
 
     protected $fillable = [

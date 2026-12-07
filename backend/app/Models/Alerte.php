@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Alerte extends Model
 {
     protected $table = 'alerte';
+
     protected $primaryKey = 'id_alerte';
 
     public $timestamps = false;
@@ -42,4 +43,3 @@ class Alerte extends Model
         return $this->belongsTo(Mission::class, 'id_mission', 'id_mission');
     }
 }
-

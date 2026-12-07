@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000010_create_alertes_table.php
 
 use Illuminate\Database\Migrations\Migration;

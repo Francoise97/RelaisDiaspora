@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Paiement extends Model
 {
     protected $table = 'paiement';
+
     protected $primaryKey = 'id_paiement';
 
     protected $fillable = [

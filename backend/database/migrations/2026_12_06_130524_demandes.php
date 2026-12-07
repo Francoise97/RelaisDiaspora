@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000003_create_demandes_table.php
 
 use Illuminate\Database\Migrations\Migration;
@@ -24,7 +25,7 @@ return new class extends Migration
                 'attribuee',
                 'en_cours',
                 'terminee',
-                'annulee'
+                'annulee',
             ])->default('publiee');
             $table->jsonb('donnees_specifiques')->nullable();
             $table->timestamps();

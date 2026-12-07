@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000009_create_ecritures_table.php
 
 use Illuminate\Database\Migrations\Migration;
@@ -17,7 +18,7 @@ return new class extends Migration
                 'credit',
                 'sequestre',
                 'remboursement',
-                'commission'
+                'commission',
             ]);
             $table->integer('montant');
             $table->integer('solde_apres')->nullable();

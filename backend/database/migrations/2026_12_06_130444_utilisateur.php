@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000002_create_users_table.php
 
 use Illuminate\Database\Migrations\Migration;
@@ -26,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('users');
+        Schema::dropIfExists('utilisateur');
     }
 };

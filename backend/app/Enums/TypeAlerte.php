@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/TypeAlerte.php
 
 namespace App\Enums;
