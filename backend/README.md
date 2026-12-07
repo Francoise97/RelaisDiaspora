@@ -6,7 +6,7 @@ Le backend expose l’API versionnée sous `/api/v1`. Le chat utilise les canaux
 
 1. Depuis `backend`, copier `.env.example` vers `.env`, configurer l’accès à PostgreSQL et lancer `php artisan key:generate` puis `php artisan reverb:install`.
 2. Depuis la racine du dépôt, lancer `docker compose up --build -d`.
-3. Vérifier les services avec `docker compose ps`. L’API et Reverb sont accessibles à travers le WAF/Nginx; le worker est lancé séparément.
+3. Vérifier les services avec `docker compose ps`. L’application et l’API sont accessibles via `http://localhost:8080` à travers le WAF/Nginx; le worker est lancé séparément.
 
 Le Compose utilise le PostgreSQL déjà installé sur l’hôte via `host.docker.internal`; PostgreSQL doit accepter les connexions provenant du réseau Docker. Ne pas mettre les identifiants de base ni les clés Reverb dans le dépôt. `reverb:install` génère les clés locales; en déploiement, limiter `REVERB_ALLOWED_ORIGINS` aux origines de l’application.
 
