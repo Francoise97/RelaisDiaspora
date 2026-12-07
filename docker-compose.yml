@@ -1,39 +1,125 @@
-# docker-compose.yml
 services:
-  waf:
-    image: owasp/modsecurity-crs:4.25-lts-nginx
-    container_name: relais-waf
-    ports:
-      - "80:80"
-      - "443:443"
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    env_file:
+      - ./backend/.env
     environment:
-      - MODSEC_RULE_ENGINE=DetectionOnly      # ← J2 à J6
-      # - MODSEC_RULE_ENGINE=On               # ← Activer à J7 (blocage)
-      - PARANOIA=1
-      - ANOMALY_INBOUND=5
-      - ANOMALY_OUTBOUND=4
-      - BLOCKING_PARANOIA=1
-      - BACKEND=http://nginx:80               # Nginx derrière le WAF
-      - TLS=off                               # ou on si tu gères les certificats ici
-    volumes:
-      - ./docker/modsecurity/modsecurity.conf:/etc/modsecurity.d/modsecurity.conf
-      - ./docker/modsecurity/crs-setup.conf:/etc/modsecurity.d/owasp-crs/crs-setup.conf
-      - ./docker/modsecurity/rules/:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf.example
-      - ./docker/modsecurity/logs/:/var/log/modsecurity
+      DB_HOST: host.docker.internal
+      BROADCAST_CONNECTION: reverb
+      QUEUE_CONNECTION: database
+      REVERB_HOST: reverb
+      REVERB_PORT: "8080"
+      REVERB_SCHEME: http
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "9000"
     networks:
       - edge
+    restart: unless-stopped
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+      BROADCAST_CONNECTION: reverb
+      QUEUE_CONNECTION: database
+      REVERB_HOST: reverb
+      REVERB_PORT: "8080"
+      REVERB_SCHEME: http
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - app
+    networks:
+      - edge
+    restart: unless-stopped
+
+  reverb:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+      BROADCAST_CONNECTION: reverb
+      QUEUE_CONNECTION: database
+      REVERB_HOST: reverb
+      REVERB_PORT: "8080"
+      REVERB_SCHEME: http
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: "8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - app
+    expose:
+      - "8080"
+    networks:
+      - edge
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    depends_on:
+      - app
+      - reverb
+      - livekit
+    expose:
+      - "80"
+    networks:
+      - edge
+    restart: unless-stopped
+
+  waf:
+    image: owasp/modsecurity-crs:4.25.2-nginx-lts
+    container_name: relais-waf
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    environment:
+      MODSEC_RULE_ENGINE: DetectionOnly
+      PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      ANOMALY_OUTBOUND: "4"
+      BLOCKING_PARANOIA: "1"
+      BACKEND: http://nginx:80
+      TLS: "off"
+    volumes:
+      - ./docker/modsecurity/modsecurity.conf:/etc/nginx/templates/modsecurity.d/modsecurity-override.conf.template:ro
+      - ./docker/modsecurity/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      - ./docker/modsecurity/logs:/var/log/modsecurity
     depends_on:
       - nginx
+    networks:
+      - edge
+    restart: unless-stopped
+
   livekit:
     image: livekit/livekit-server:latest
     container_name: relais-livekit
-    command: --dev --bind 0.0.0.0
+    command: ["--dev", "--bind", "0.0.0.0"]
     ports:
-      - "7880:7880"         # API + WebSocket
-      - "7881:7881"         # RTC over TCP
-      - "7882:7882/udp"     # RTC over UDP (très important)
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
     environment:
-      - LIVEKIT_KEYS=devkey: secret
+      LIVEKIT_KEYS: "devkey: secret"
     networks:
-      - edge                # Même réseau que Nginx / WAF
+      - edge
     restart: unless-stopped
+
+networks:
+  edge:
+    driver: bridge
