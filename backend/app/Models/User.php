@@ -2,31 +2,78 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    protected $table = 'utilisateur';
+    protected $primaryKey = 'id_utilisateur';
+
+    protected $fillable = [
+        'email',
+        'mot_de_passe',
+        'pseudo',
+        'role',
+        'statut_compte',
+        'telephone',
+        'piece_identite_id',
+    ];
+
+    protected $hidden = [
+        'mot_de_passe',
+        'telephone',          // Jamais exposé
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    // Relations
+    public function demandes(): HasMany
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Demande::class, 'id_client', 'id_utilisateur');
+    }
+
+    public function offres(): HasMany
+    {
+        return $this->hasMany(Offre::class, 'id_intervenant', 'id_utilisateur');
+    }
+
+    public function missions(): HasMany
+    {
+        return $this->hasMany(Mission::class, 'id_intervenant', 'id_utilisateur');
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'id_expediteur', 'id_utilisateur');
+    }
+
+    public function pieceIdentite(): BelongsTo
+    {
+        return $this->belongsTo(Fichier::class, 'piece_identite_id', 'id_fichier');
+    }
+
+    // Helpers
+    public function isClient(): bool
+    {
+        return $this->role === 'client';
+    }
+
+    public function isIntervenant(): bool
+    {
+        return $this->role === 'intervenant';
+    }
+
+    public function isResponsable(): bool
+    {
+        return $this->role === 'responsable';
     }
 }
