@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000011_create_litiges_table.php
 
 use Illuminate\Database\Migrations\Migration;

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Etape extends Model
 {
     protected $table = 'etape';
+
     protected $primaryKey = 'id_etape';
 
     public $timestamps = false; // on utilise created_at seulement

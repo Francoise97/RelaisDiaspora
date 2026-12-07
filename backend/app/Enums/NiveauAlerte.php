@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/NiveauAlerte.php
 
 namespace App\Enums;

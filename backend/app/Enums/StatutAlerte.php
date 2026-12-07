@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/StatutAlerte.php
 
 namespace App\Enums;

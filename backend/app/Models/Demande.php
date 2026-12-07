@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Demande extends Model
 {
     protected $table = 'demande';
+
     protected $primaryKey = 'id_demande';
 
     protected $fillable = [

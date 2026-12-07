@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/TypeEcriture.php
 
 namespace App\Enums;

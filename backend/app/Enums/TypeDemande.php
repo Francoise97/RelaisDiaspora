@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/TypeDemande.php
 
 namespace App\Enums;
@@ -12,7 +13,7 @@ enum TypeDemande: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Course => 'Course',
             self::Service => 'Service',
             self::Maison => 'Maison vide',
