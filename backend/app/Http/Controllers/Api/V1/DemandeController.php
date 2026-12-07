@@ -6,6 +6,8 @@ use App\Enums\Role;
 use App\Enums\TypeDemande;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Demande\StoreDemandeRequest;
+use App\Modules\Moderation\Services\ContactAlertService;
+use App\Modules\Moderation\Services\ContactDetector;
 use App\Modules\Requests\Models\Demande;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,10 +49,26 @@ class DemandeController extends Controller
         ]);
     }
 
-    public function store(StoreDemandeRequest $request): JsonResponse
-    {
+    public function store(
+        StoreDemandeRequest $request,
+        ContactDetector $detector,
+        ContactAlertService $alerts,
+    ): JsonResponse {
+        $data = $request->validated();
+        $text = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        $detection = $detector->detect($text ?: '');
+
+        if ($detection) {
+            $alerte = $alerts->raise($request->user()->getKey(), $detection);
+
+            return response()->json([
+                'message' => 'La demande contient un contact interdit.',
+                'alerte_id' => $alerte->getKey(),
+            ], 422);
+        }
+
         $demande = Demande::create([
-            ...$request->validated(),
+            ...$data,
             'client_id' => $request->user()->getKey(),
             'statut_demande' => 'publiee',
         ]);

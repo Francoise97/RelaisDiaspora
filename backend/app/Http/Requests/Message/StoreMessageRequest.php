@@ -1,8 +1,10 @@
 <?php
+
 // app/Http/Requests/Message/StoreMessageRequest.php
 
 namespace App\Http\Requests\Message;
 
+use App\Modules\Messaging\Models\Message;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreMessageRequest extends FormRequest
@@ -10,7 +12,9 @@ class StoreMessageRequest extends FormRequest
     public function authorize(): bool
     {
         $mission = $this->route('mission');
-        return $this->user()->can('create', [\App\Modules\Messaging\Models\Message::class, $mission]);
+
+        return $mission !== null
+            && ($this->user()?->can('create', [Message::class, $mission]) ?? false);
     }
 
     public function rules(): array

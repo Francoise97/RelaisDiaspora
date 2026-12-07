@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/StatutPaiement.php
 
 namespace App\Enums;
@@ -12,10 +13,12 @@ enum StatutPaiement: string
     case AttenteConfirmation = 'attente_confirmation';
     case Cloture = 'cloture';
     case Litige = 'litige';
+    case Echec = 'echec';
+    case Rembourse = 'rembourse';
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Initie => 'Initié',
             self::AttenteFonds => 'Attente fonds',
             self::Sequestre => 'Séquestré',
@@ -23,18 +26,22 @@ enum StatutPaiement: string
             self::AttenteConfirmation => 'Attente confirmation',
             self::Cloture => 'Clôturé',
             self::Litige => 'Litige',
+            self::Echec => 'Échec',
+            self::Rembourse => 'Remboursé',
         };
     }
 
     public function canTransitionTo(self $next): bool
     {
-        return match($this) {
+        return match ($this) {
             self::Initie => in_array($next, [self::AttenteFonds]),
-            self::AttenteFonds => in_array($next, [self::Sequestre, self::Litige]),
+            self::AttenteFonds => in_array($next, [self::Sequestre, self::Echec, self::Litige]),
+            self::Echec => in_array($next, [self::AttenteFonds]),
             self::Sequestre => in_array($next, [self::VersementEnvoye, self::Litige]),
             self::VersementEnvoye => in_array($next, [self::AttenteConfirmation]),
             self::AttenteConfirmation => in_array($next, [self::Cloture, self::Litige]),
-            self::Cloture, self::Litige => false,
+            self::Litige => in_array($next, [self::Cloture, self::Rembourse]),
+            self::Cloture, self::Rembourse => false,
         };
     }
 }

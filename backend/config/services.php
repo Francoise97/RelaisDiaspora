@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'relais_psp' => [
+        'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+        'timestamp_tolerance' => (int) env('PAYMENT_WEBHOOK_TOLERANCE', 300),
+    ],
+
 ];

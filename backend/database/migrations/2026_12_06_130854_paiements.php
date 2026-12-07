@@ -1,4 +1,5 @@
 <?php
+
 // database/migrations/2024_01_01_000008_create_paiements_table.php
 
 use Illuminate\Database\Migrations\Migration;
@@ -20,7 +21,9 @@ return new class extends Migration
                 'versement_envoye',
                 'attente_confirmation',
                 'cloture',
-                'litige'
+                'litige',
+                'echec',
+                'rembourse',
             ])->default('initie');
             $table->string('reference_externe', 100)->nullable();
             $table->timestamps();

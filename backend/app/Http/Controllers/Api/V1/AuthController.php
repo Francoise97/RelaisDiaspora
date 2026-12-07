@@ -8,14 +8,30 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Modules\Identity\Models\User;
+use App\Modules\Moderation\Services\ContactAlertService;
+use App\Modules\Moderation\Services\ContactDetector;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request): JsonResponse
-    {
+    public function register(
+        RegisterRequest $request,
+        ContactDetector $detector,
+        ContactAlertService $alerts,
+    ): JsonResponse {
         $data = $request->validated();
+        $detection = $detector->detect($data['pseudo']);
+
+        if ($detection) {
+            $alerte = $alerts->raise(null, $detection);
+
+            return response()->json([
+                'message' => 'Le pseudo contient un contact interdit.',
+                'alerte_id' => $alerte->getKey(),
+            ], 422);
+        }
+
         $role = Role::from($data['role']);
 
         $user = User::create([

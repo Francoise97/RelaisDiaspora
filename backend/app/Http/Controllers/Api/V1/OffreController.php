@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Offre\StoreOffreRequest;
 use App\Modules\Missions\Models\Mission;
+use App\Modules\Moderation\Services\ContactAlertService;
+use App\Modules\Moderation\Services\ContactDetector;
 use App\Modules\Requests\Models\Demande;
 use App\Modules\Requests\Models\Offre;
 use Illuminate\Http\JsonResponse;
@@ -15,9 +17,23 @@ use Illuminate\Validation\ValidationException;
 
 class OffreController extends Controller
 {
-    public function store(StoreOffreRequest $request, Demande $demande): JsonResponse
-    {
+    public function store(
+        StoreOffreRequest $request,
+        Demande $demande,
+        ContactDetector $detector,
+        ContactAlertService $alerts,
+    ): JsonResponse {
         $data = $request->validated();
+        $detection = isset($data['message']) ? $detector->detect($data['message']) : null;
+
+        if ($detection) {
+            $alerte = $alerts->raise($request->user()->getKey(), $detection);
+
+            return response()->json([
+                'message' => 'La proposition contient un contact interdit.',
+                'alerte_id' => $alerte->getKey(),
+            ], 422);
+        }
 
         if ($demande->budget_plafond !== null && $data['prix_propose'] > $demande->budget_plafond) {
             throw ValidationException::withMessages([
