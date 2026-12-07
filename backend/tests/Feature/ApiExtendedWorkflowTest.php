@@ -226,6 +226,37 @@ class ApiExtendedWorkflowTest extends TestCase
         $this->assertStringContainsString('25 000 FCFA', $history->getContent());
     }
 
+    public function test_broadcast_auth_requires_a_mission_participant_api_token(): void
+    {
+        config([
+            'broadcasting.default' => 'reverb',
+            'broadcasting.connections.reverb.key' => 'test-app-key',
+            'broadcasting.connections.reverb.secret' => 'test-app-secret',
+            'broadcasting.connections.reverb.app_id' => 'test-app-id',
+            'broadcasting.connections.reverb.options.host' => 'localhost',
+            'broadcasting.connections.reverb.options.port' => 8080,
+            'broadcasting.connections.reverb.options.scheme' => 'http',
+            'broadcasting.connections.reverb.options.useTLS' => false,
+        ]);
+        require base_path('routes/channels.php');
+
+        [$client, , $mission] = $this->createMission();
+        $payload = [
+            'channel_name' => "private-missions.{$mission->getKey()}",
+            'socket_id' => '123.456',
+        ];
+
+        $this->actingAs($client, 'sanctum')
+            ->postJson('/api/v1/broadcasting/auth', $payload)
+            ->assertOk()
+            ->assertJsonStructure(['auth']);
+
+        $outsider = User::factory()->client()->create();
+        $this->actingAs($outsider, 'sanctum')
+            ->postJson('/api/v1/broadcasting/auth', $payload)
+            ->assertForbidden();
+    }
+
     public function test_moderator_can_resolve_a_dispute_and_only_staff_can_view_alerts(): void
     {
         [$client, , $mission] = $this->createMission();
