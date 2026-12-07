@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/DecisionLitige.php
 
 namespace App\Enums;

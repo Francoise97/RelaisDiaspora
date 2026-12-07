@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Fichier extends Model
 {
     protected $table = 'fichier';
+
     protected $primaryKey = 'id_fichier';
 
     public $timestamps = false;

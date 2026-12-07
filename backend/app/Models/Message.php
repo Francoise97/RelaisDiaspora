@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Message extends Model
 {
     protected $table = 'message';
+
     protected $primaryKey = 'id_message';
 
     public $timestamps = false;

@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/Role.php
 
 namespace App\Enums;
@@ -12,7 +13,7 @@ enum Role: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Client => 'Client',
             self::Intervenant => 'Intervenant',
             self::Responsable => 'Responsable',

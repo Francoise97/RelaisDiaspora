@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Mission extends Model
 {
     protected $table = 'mission';
+
     protected $primaryKey = 'id_mission';
 
     protected $fillable = [
