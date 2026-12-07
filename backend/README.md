@@ -1,3 +1,17 @@
+## Relais Diaspora — API et temps réel
+
+Le backend expose l’API versionnée sous `/api/v1`. Le chat utilise les canaux privés Laravel et Reverb; l’authentification des WebSockets passe par `/api/v1/broadcasting/auth` avec un jeton Sanctum. Le worker traite les diffusions depuis la file `database`.
+
+### Démarrage avec Docker
+
+1. Depuis `backend`, copier `.env.example` vers `.env`, configurer l’accès à PostgreSQL et lancer `php artisan key:generate` puis `php artisan reverb:install`.
+2. Depuis la racine du dépôt, lancer `docker compose up --build -d`.
+3. Vérifier les services avec `docker compose ps`. L’API et Reverb sont accessibles à travers le WAF/Nginx; le worker est lancé séparément.
+
+Le Compose utilise le PostgreSQL déjà installé sur l’hôte via `host.docker.internal`; PostgreSQL doit accepter les connexions provenant du réseau Docker. Ne pas mettre les identifiants de base ni les clés Reverb dans le dépôt. `reverb:install` génère les clés locales; en déploiement, limiter `REVERB_ALLOWED_ORIGINS` aux origines de l’application.
+
+Après une mise à jour des migrations, les appliquer depuis le conteneur API avec `docker compose exec app php artisan migrate --force`.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
