@@ -1,4 +1,5 @@
 <?php
+
 // app/Enums/StatutMission.php
 
 namespace App\Enums;
@@ -13,15 +14,9 @@ enum StatutMission: string
     case Confirmee = 'confirmee';
     case Annulee = 'annulee';
 
-    protected $casts = [
-    'statut_mission' => StatutMission::class,
-    'date_debut' => 'datetime',
-    'date_cloture' => 'datetime',
-   ];
-
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Attribuee => 'Attribuée',
             self::EnCours => 'En cours',
             self::PreuveDeposee => 'Preuve déposée',
@@ -37,7 +32,7 @@ enum StatutMission: string
      */
     public function canTransitionTo(self $next): bool
     {
-        return match($this) {
+        return match ($this) {
             self::Attribuee => in_array($next, [self::EnCours, self::Annulee]),
             self::EnCours => in_array($next, [self::PreuveDeposee, self::Annulee]),
             self::PreuveDeposee => in_array($next, [self::EnRoute, self::Annulee]),

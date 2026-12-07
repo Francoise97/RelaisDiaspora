@@ -4,6 +4,7 @@
 
 namespace App\Modules\Payments\Models;
 
+use App\Enums\StatutPaiement;
 use App\Modules\Missions\Models\Mission;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,9 +19,17 @@ class Paiement extends Model
         'montant',
         'statut_paiement',
         'reference_externe',
+        'reference_versement',
+        'code_confirmation_hash',
+        'code_confirmation_encrypted',
+        'confirmation_client_at',
+        'confirmation_intervenant_at',
     ];
 
     protected $casts = [
+        'statut_paiement' => StatutPaiement::class,
+        'confirmation_client_at' => 'datetime',
+        'confirmation_intervenant_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
