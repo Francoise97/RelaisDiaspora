@@ -1,0 +1,1 @@
+**Relais est un PWA

@@ -1,55 +1,39 @@
+# docker-compose.yml
 services:
-  web:
-    image: nginx:1.27-alpine
+  waf:
+    image: owasp/modsecurity-crs:4.25-lts-nginx
+    container_name: relais-waf
     ports:
-      - "8080:80"
-    volumes:
-      - ./backend:/var/www/html:ro
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - app
-    networks: [edge, app]
-
-  app:
-    build: ./docker/php
-    volumes:
-      - ./backend:/var/www/html
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks: [app, data]
-
-  db:
-    image: postgres:18-alpine
+      - "80:80"
+      - "443:443"
     environment:
-      POSTGRES_DB: ${DB_DATABASE}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      - MODSEC_RULE_ENGINE=DetectionOnly      # ← J2 à J6
+      # - MODSEC_RULE_ENGINE=On               # ← Activer à J7 (blocage)
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      - BLOCKING_PARANOIA=1
+      - BACKEND=http://nginx:80               # Nginx derrière le WAF
+      - TLS=off                               # ou on si tu gères les certificats ici
     volumes:
-      - pgdata:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    networks: [data]
-
-  redis:
-    image: redis:7-alpine
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    networks: [data]
-
-networks:
-  edge: {}
-  app: {}
-  data:
-    internal: true
-
-volumes:
-  pgdata:
+      - ./docker/modsecurity/modsecurity.conf:/etc/modsecurity.d/modsecurity.conf
+      - ./docker/modsecurity/crs-setup.conf:/etc/modsecurity.d/owasp-crs/crs-setup.conf
+      - ./docker/modsecurity/rules/:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf.example
+      - ./docker/modsecurity/logs/:/var/log/modsecurity
+    networks:
+      - edge
+    depends_on:
+      - nginx
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: relais-livekit
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"         # API + WebSocket
+      - "7881:7881"         # RTC over TCP
+      - "7882:7882/udp"     # RTC over UDP (très important)
+    environment:
+      - LIVEKIT_KEYS=devkey: secret
+    networks:
+      - edge                # Même réseau que Nginx / WAF
+    restart: unless-stopped
