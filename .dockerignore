@@ -1,0 +1,12 @@
+.git
+**/.git
+**/node_modules
+**/vendor
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/auth.json
+backend/storage/app/private
+backend/storage/logs
+frontend/dist
+docker/modsecurity/logs
