@@ -14,6 +14,7 @@ export type ServiceRequest = {
   deadline: string | null
   status: string
   client_id: number
+  created_at?: string | null
 }
 
 export type Message = {
@@ -39,6 +40,7 @@ export const STEP_LABELS: Record<string, string> = {
   en_route: 'En route',
   livree: 'Livrée',
   confirme: 'Confirmée',
+  confirmee: 'Confirmée',
   annulee: 'Annulée',
 }
 
@@ -79,6 +81,8 @@ export type Offer = {
   intervenant?: { pseudonym: string; status?: string }
 }
 
+export type MissionStep = { id: number; type: string; description: string | null; created_at: string | null }
+
 export type Mission = {
   id: number
   request_id: number
@@ -87,6 +91,7 @@ export type Mission = {
   status: string
   // Fourni par le backend au client uniquement, une fois (voir GET /missions/{id})
   delivery_code?: string
+  steps?: MissionStep[]
 }
 
 export type Alert = {

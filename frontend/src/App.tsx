@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+import History from './pages/History'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Mission from './pages/Mission'
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/requests/new" element={<NewRequest />} />
           <Route path="/requests/:id" element={<RequestDetail />} />
           <Route path="/missions/:id" element={<Mission />} />
+          <Route path="/history" element={<History />} />
           <Route path="/moderation" element={<Moderation />} />
         </Route>
       </Route>

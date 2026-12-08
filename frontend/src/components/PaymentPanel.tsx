@@ -5,6 +5,7 @@ import { errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { canDecide, canDispute, DECISION_LABELS, isDisputed, nextAction, type Decision } from '../lib/payment'
 import { PAYMENT_LABELS, type Payment } from '../lib/types'
+import PaymentHistory from './PaymentHistory'
 import { Alert, Button, Card, Field } from './ui'
 
 const stored = (missionId: string): Payment | null => {
@@ -64,6 +65,7 @@ export default function PaymentPanel({ missionId }: { missionId: string }) {
             <dt className="text-ink/60">Montant</dt><dd>{payment.amount.toLocaleString('fr-FR')} {payment.currency}</dd>
             <dt className="text-ink/60">État</dt><dd className="font-semibold text-brand-700">{PAYMENT_LABELS[payment.status]}</dd>
           </dl>
+          <PaymentHistory status={payment.status} />
           {action ? (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); confirm.mutate({ actor: action.actor, otp: String(new FormData(e.currentTarget).get('otp')) }) }}>
               <Field label="Code de confirmation (6 chiffres)"><input name="otp" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></Field>

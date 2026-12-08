@@ -10,6 +10,7 @@ const ICONS = {
   list: icon('M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'),
   plus: icon('M12 5v14M5 12h14'),
   shield: icon('M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z'),
+  clock: icon('M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'),
   out: icon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'),
 }
 
@@ -21,6 +22,7 @@ function BottomNav({ role, demandesActive, onSignOut }: { role: string; demandes
     <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-20 border-t border-brand-100 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-md items-stretch gap-1 py-1.5">
         <NavLink to="/requests" end className={() => `${item} ${tone(demandesActive)}`}>{ICONS.list}<span>Demandes</span></NavLink>
+        <NavLink to="/history" className={({ isActive }) => `${item} ${tone(isActive)}`}>{ICONS.clock}<span>Historique</span></NavLink>
         {role === 'client' && (
           <NavLink to="/requests/new" className={({ isActive }) => `${item} ${tone(isActive)}`}>{ICONS.plus}<span>Publier</span></NavLink>
         )}
@@ -54,6 +56,7 @@ export default function Layout() {
             {user ? (
               <>
                 <NavLink to="/requests" className={`${base} ${demandesActive ? on : 'hover:bg-brand-50'}`}>Demandes</NavLink>
+                <NavLink to="/history" className={link}>Historique</NavLink>
                 {user.role === 'client' && <NavLink to="/requests/new" className={link}>Publier</NavLink>}
                 {(user.role === 'responsable' || user.role === 'administrateur') && <NavLink to="/moderation" className={link}>Modération</NavLink>}
                 <button onClick={signOut} className="rounded-lg px-3 py-1.5 text-sm hover:bg-brand-50">Déconnexion</button>

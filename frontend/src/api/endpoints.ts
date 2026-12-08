@@ -1,4 +1,5 @@
 import { api } from './client'
+import { adaptMission, adaptRequest, adaptRequestList } from '../lib/adapt'
 import type { Alert, Message, Mission, Offer, ServiceRequest, User } from '../lib/types'
 
 export type AuthResponse = { user: User; token: string }
@@ -15,11 +16,11 @@ export const logout = () => api.post('/auth/logout')
 // Laravel renvoie { data: { data: [...], ...pagination } }
 export const fetchRequests = (type?: string) =>
   api
-    .get<{ data: { data: ServiceRequest[] } }>('/requests', { params: type ? { type } : {} })
-    .then((r) => r.data.data.data)
+    .get('/requests', { params: type ? { type_demande: type } : {} })
+    .then((r) => adaptRequestList(r.data.data))
 
 export const fetchRequest = (id: string) =>
-  api.get<{ data: ServiceRequest }>(`/requests/${id}`).then((r) => r.data.data)
+  api.get(`/requests/${id}`).then((r) => adaptRequest(r.data.data))
 
 export const createRequest = (payload: Record<string, unknown>) =>
   api.post<{ data: ServiceRequest }>('/requests', payload).then((r) => r.data.data)
@@ -60,8 +61,8 @@ export const acceptOffer = (offerId: number) =>
   api.post<{ data: Mission }>(`/offers/${offerId}/accept`).then((r) => r.data.data)
 
 // NÉCESSITE GET /missions/{id} côté backend
-export const fetchMission = (id: string) =>
-  api.get<{ data: Mission }>(`/missions/${id}`).then((r) => r.data.data)
+export const fetchMission = (id: string): Promise<Mission> =>
+  api.get(`/missions/${id}`).then((r) => adaptMission(r.data.data))
 
 export const fetchAlerts = () =>
   api.get<{ data: { data: Alert[] } }>('/back-office/alerts').then((r) => r.data.data.data)

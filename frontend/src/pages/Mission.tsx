@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { addStep, fetchMessages, fetchMission, postMessage } from '../api/endpoints'
 import DeliveryPanel from '../components/DeliveryPanel'
+import MissionHistory from '../components/MissionHistory'
 import PaymentPanel from '../components/PaymentPanel'
 import { Alert, Button, Card } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -65,6 +66,7 @@ export default function Mission() {
             </div>
           )}
         </Card>
+        <MissionHistory steps={mission.data?.steps} />
         <DeliveryPanel missionId={id} status={mission.data?.status} role={user?.role} code={mission.data?.delivery_code} />
         <PaymentPanel missionId={id} />
       </div>
