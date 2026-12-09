@@ -15,6 +15,7 @@ import Users from './pages/Users'
 import Offers from './pages/Offers'
 import Payments from './pages/Payments'
 import Statistics from './pages/Statistics'
+import Settings from './pages/Settings'
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/admin/offres" element={<Offers />} />
           <Route path="/admin/paiements" element={<Payments />} />
           <Route path="/admin/statistiques" element={<Statistics />} />
+          <Route path="/admin/parametres" element={<Settings />} />
         </Route>
       </Route>
     </Routes>
