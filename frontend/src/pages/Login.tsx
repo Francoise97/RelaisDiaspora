@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
@@ -9,18 +10,31 @@ export default function Login() {
   const [isRegister, setIsRegister] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const { signIn } = useAuth()
+
+  const { signIn, signInDemo, signInAdminDemo } = useAuth()
   const navigate = useNavigate()
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setBusy(true)
-    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+
+    const data = Object.fromEntries(
+      new FormData(e.currentTarget)
+    ) as Record<string, string>
+
     try {
-      const res = isRegister ? await register(data) : await login({ email: data.email, password: data.password })
+      const res = isRegister
+        ? await register(data)
+        : await login({ email: data.email, password: data.password })
+
       signIn(res.user, res.token)
-      navigate(res.user.role === 'responsable' || res.user.role === 'administrateur' ? '/moderation' : '/requests')
+
+      navigate(
+        res.user.role === 'responsable' || res.user.role === 'administrateur'
+          ? '/moderation'
+          : '/requests'
+      )
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -28,31 +42,103 @@ export default function Login() {
     }
   }
 
+  function startDemo() {
+    signInDemo()
+    navigate('/requests')
+  }
+
+  function startAdminDemo() {
+    signInAdminDemo()
+    navigate('/admin')
+  }
+
   return (
     <Card className="mx-auto max-w-md">
       <form onSubmit={submit} className="space-y-4">
-        <h1 className="text-2xl font-extrabold">{isRegister ? 'Créer un compte' : 'Connexion'}</h1>
+        <h1 className="text-2xl font-extrabold">
+          {isRegister ? 'Créer un compte' : 'Connexion'}
+        </h1>
+
         {error && <Alert>{error}</Alert>}
+
         {isRegister && (
           <>
-            <Field label="Nom complet"><input name="name" required /></Field>
-            <Field label="Pseudonyme (affiché aux autres)"><input name="pseudonym" required pattern="[a-zA-Z0-9_\-]+" /></Field>
+            <Field label="Nom complet">
+              <input name="name" required />
+            </Field>
+
+            <Field label="Pseudonyme (affiché aux autres)">
+              <input name="pseudonym" required pattern="[a-zA-Z0-9_\-]+" />
+            </Field>
+
             <Field label="Rôle">
               <select name="role" defaultValue="client">
                 <option value="client">Client (diaspora)</option>
                 <option value="intervenant">Intervenant (au pays)</option>
               </select>
             </Field>
-            <Field label="Téléphone (jamais visible par les autres)"><input name="phone" type="tel" /></Field>
+
+            <Field label="Téléphone (jamais visible par les autres)">
+              <input name="phone" type="tel" />
+            </Field>
           </>
         )}
-        <Field label="E-mail"><input name="email" type="email" required autoComplete="email" /></Field>
-        <Field label="Mot de passe"><input name="password" type="password" minLength={8} required autoComplete={isRegister ? 'new-password' : 'current-password'} /></Field>
-        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Patientez…' : isRegister ? 'S’inscrire' : 'Se connecter'}</Button>
-        <button type="button" onClick={() => setIsRegister(!isRegister)} className="w-full text-sm text-brand-700 underline">
+
+        <Field label="E-mail">
+          <input name="email" type="email" required autoComplete="email" />
+        </Field>
+
+        <Field label="Mot de passe">
+          <input
+            name="password"
+            type="password"
+            minLength={8}
+            required
+            autoComplete={isRegister ? 'new-password' : 'current-password'}
+          />
+        </Field>
+
+        <Button type="submit" disabled={busy} className="w-full">
+          {busy ? 'Patientez…' : isRegister ? 'S’inscrire' : 'Se connecter'}
+        </Button>
+
+        <button
+          type="button"
+          onClick={() => setIsRegister(!isRegister)}
+          className="w-full text-sm text-brand-700 underline"
+        >
           {isRegister ? 'J’ai déjà un compte' : 'Créer un compte'}
         </button>
       </form>
+
+      {!isRegister && (
+        <div className="mt-6 space-y-3 border-t border-slate-200 pt-5">
+          <p className="text-center text-sm font-semibold text-slate-600">
+            Découvrir RelaisDiaspora
+          </p>
+
+          <button
+            type="button"
+            onClick={startDemo}
+            className="w-full rounded-xl border-2 border-[#D6AD60] bg-[#F4EAD5] px-5 py-3 font-bold text-[#14243A] transition hover:bg-[#EBD9B5]"
+          >
+            Découvrir l’espace client
+          </button>
+
+          <button
+            type="button"
+            onClick={startAdminDemo}
+            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
+          >
+            <span className="mr-2">♙</span>
+            Découvrir l’espace administrateur
+          </button>
+
+          <p className="text-center text-xs text-slate-500">
+            Accès fictifs · Aucune connexion au serveur nécessaire
+          </p>
+        </div>
+      )}
     </Card>
   )
 }
