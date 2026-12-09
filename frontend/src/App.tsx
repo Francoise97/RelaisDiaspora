@@ -1,7 +1,9 @@
 
 import { Route, Routes } from 'react-router-dom'
+
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
+
 import AdminDashboard from './pages/AdminDashboard'
 import History from './pages/History'
 import Home from './pages/Home'
@@ -26,17 +28,26 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/requests" element={<Requests />} />
-          <Route path="/requests/new" element={<NewRequest />} />
           <Route path="/requests/:id" element={<RequestDetail />} />
           <Route path="/missions/:id" element={<Mission />} />
           <Route path="/history" element={<History />} />
-          <Route path="/moderation" element={<Moderation />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/utilisateurs" element={<Users />} />
-          <Route path="/admin/offres" element={<Offers />} />
-          <Route path="/admin/paiements" element={<Payments />} />
-          <Route path="/admin/statistiques" element={<Statistics />} />
-          <Route path="/admin/parametres" element={<Settings />} />
+
+          <Route element={<ProtectedRoute allowedRoles={['client']} />}>
+            <Route path="/requests/new" element={<NewRequest />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['responsable', 'administrateur']} />}>
+            <Route path="/moderation" element={<Moderation />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={['administrateur']} />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/utilisateurs" element={<Users />} />
+            <Route path="/admin/offres" element={<Offers />} />
+            <Route path="/admin/paiements" element={<Payments />} />
+            <Route path="/admin/statistiques" element={<Statistics />} />
+            <Route path="/admin/parametres" element={<Settings />} />
+          </Route>
         </Route>
       </Route>
     </Routes>
