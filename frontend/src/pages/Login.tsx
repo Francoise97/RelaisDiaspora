@@ -31,7 +31,7 @@ export default function Login() {
             signIn(res.user, res.token)
 const destinations = {
   administrateur: '/admin',
-  responsable: '/moderation',
+  responsable: '/responsable',
   intervenant: '/intervenant',
   client: '/client',
 } as const
