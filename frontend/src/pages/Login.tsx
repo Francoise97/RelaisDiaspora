@@ -18,6 +18,8 @@ export default function Login() {
   const [isRegister, setIsRegister] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showDemo, setShowDemo] = useState(false)
+  const [demoRole, setDemoRole] = useState<Role>('client')
 
   const { signIn, signInDemo } = useAuth()
   const navigate = useNavigate()
@@ -50,16 +52,33 @@ export default function Login() {
 
   function startDemo(role: Role) {
     signInDemo(role)
+    setShowDemo(false)
     navigate(destinations[role])
   }
 
   return (
     <Card className="mx-auto max-w-md">
-      <form onSubmit={submit} className="space-y-4">
-        <h1 className="text-2xl font-extrabold">
-          {isRegister ? 'Créer un compte' : 'Connexion'}
+      <div className="mb-6 text-center">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#14243A]">
+          RelaisDiaspora
         </h1>
 
+        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#B38A43]">
+          Ensemble, plus proches du Togo
+        </p>
+
+        <h2 className="mt-6 text-xl font-bold text-[#14243A]">
+          {isRegister ? 'Créer votre compte' : 'Bienvenue !'}
+        </h2>
+
+        <p className="mt-1 text-sm text-slate-500">
+          {isRegister
+            ? 'Rejoignez la communauté RelaisDiaspora.'
+            : 'Connectez-vous pour accéder à votre espace.'}
+        </p>
+      </div>
+
+      <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
 
         {isRegister && (
@@ -68,7 +87,7 @@ export default function Login() {
               <input name="name" required />
             </Field>
 
-            <Field label="Pseudonyme (affiché aux autres)">
+            <Field label="Pseudonyme">
               <input
                 name="pseudonym"
                 required
@@ -76,7 +95,7 @@ export default function Login() {
               />
             </Field>
 
-            <Field label="Rôle">
+            <Field label="Votre profil">
               <select name="role" defaultValue="client">
                 <option value="client">Client (diaspora)</option>
                 <option value="intervenant">Intervenant (au pays)</option>
@@ -89,12 +108,13 @@ export default function Login() {
           </>
         )}
 
-        <Field label="E-mail">
+        <Field label="Adresse e-mail">
           <input
             name="email"
             type="email"
             required
             autoComplete="email"
+            placeholder="exemple@email.com"
           />
         </Field>
 
@@ -105,14 +125,19 @@ export default function Login() {
             minLength={8}
             required
             autoComplete={isRegister ? 'new-password' : 'current-password'}
+            placeholder="Votre mot de passe"
           />
         </Field>
 
-        <Button type="submit" disabled={busy} className="w-full">
+        <Button
+          type="submit"
+          disabled={busy}
+          className="w-full"
+        >
           {busy
             ? 'Patientez...'
             : isRegister
-              ? "S'inscrire"
+              ? 'Créer mon compte'
               : 'Se connecter'}
         </Button>
 
@@ -120,60 +145,70 @@ export default function Login() {
           type="button"
           onClick={() => {
             setIsRegister(!isRegister)
+            setShowDemo(false)
             setError('')
           }}
-          className="w-full text-sm text-brand-700 underline"
+          className="w-full py-2 text-sm font-semibold text-[#9A7134] underline underline-offset-4"
         >
-          {isRegister ? "J'ai déjà un compte" : 'Créer un compte'}
+          {isRegister
+            ? "J'ai déjà un compte"
+            : 'Pas encore de compte ? Créer un compte'}
         </button>
       </form>
 
       {!isRegister && (
-        <div className="mt-6 space-y-3 border-t border-slate-200 pt-5">
-          <div className="text-center">
-            <p className="font-bold text-[#14243A]">
-              Découvrir RelaisDiaspora
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Choisissez un espace pour tester la plateforme.
-            </p>
-          </div>
-
+        <div className="mt-6 border-t border-slate-200 pt-5">
           <button
             type="button"
-            onClick={() => startDemo('client')}
-            className="w-full rounded-xl border-2 border-[#D6AD60] bg-[#F4EAD5] px-5 py-3 font-bold text-[#14243A] transition hover:bg-[#EBD9B5]"
+            onClick={() => setShowDemo(!showDemo)}
+            aria-expanded={showDemo}
+            className="flex w-full items-center justify-between rounded-xl p-3 text-left transition hover:bg-slate-50"
           >
-            Découvrir l'espace Client
+            <span>
+              <span className="block text-sm font-bold text-[#14243A]">
+                Découvrir RelaisDiaspora
+              </span>
+
+              <span className="mt-1 block text-xs text-slate-500">
+                Explorer la plateforme sans créer de compte
+              </span>
+            </span>
+
+            <span className="text-xl font-bold text-[#B38A43]">
+              {showDemo ? '−' : '+'}
+            </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => startDemo('intervenant')}
-            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
-          >
-            Découvrir l'espace Intervenant
-          </button>
+          {showDemo && (
+            <div className="mt-3 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <Field label="Choisir un espace à découvrir">
+                <select
+                  value={demoRole}
+                  onChange={(e) =>
+                    setDemoRole(e.target.value as Role)
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#D6AD60]"
+                >
+                  <option value="client">Espace Client</option>
+                  <option value="intervenant">Espace Intervenant</option>
+                  <option value="responsable">Espace Responsable</option>
+                  <option value="administrateur">Espace Administrateur</option>
+                </select>
+              </Field>
 
-          <button
-            type="button"
-            onClick={() => startDemo('responsable')}
-            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
-          >
-            Découvrir l'espace Responsable
-          </button>
+              <button
+                type="button"
+                onClick={() => startDemo(demoRole)}
+                className="w-full rounded-xl bg-[#14243A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#203A59]"
+              >
+                Ouvrir l'espace sélectionné →
+              </button>
 
-          <button
-            type="button"
-            onClick={() => startDemo('administrateur')}
-            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
-          >
-            Découvrir l'espace Administrateur
-          </button>
-
-          <p className="pt-1 text-center text-xs text-slate-500">
-            Accès fictifs · Aucune connexion au serveur nécessaire.
-          </p>
+              <p className="text-center text-xs text-slate-500">
+                Accès fictif · Aucune connexion au serveur nécessaire.
+              </p>
+            </div>
+          )}
         </div>
       )}
     </Card>
