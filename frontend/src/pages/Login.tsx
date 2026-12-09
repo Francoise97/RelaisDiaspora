@@ -5,13 +5,21 @@ import { errorMessage } from '../api/client'
 import { login, register } from '../api/endpoints'
 import { Alert, Button, Card, Field } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import type { Role } from '../lib/types'
+
+const destinations: Record<Role, string> = {
+  client: '/client',
+  intervenant: '/intervenant',
+  responsable: '/responsable',
+  administrateur: '/admin',
+}
 
 export default function Login() {
   const [isRegister, setIsRegister] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const { signIn, signInDemo, signInAdminDemo } = useAuth()
+  const { signIn, signInDemo } = useAuth()
   const navigate = useNavigate()
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -20,39 +28,29 @@ export default function Login() {
     setBusy(true)
 
     const data = Object.fromEntries(
-      new FormData(e.currentTarget)
+      new FormData(e.currentTarget),
     ) as Record<string, string>
 
     try {
       const res = isRegister
         ? await register(data)
-        : await login({ email: data.email, password: data.password })
+        : await login({
+            email: data.email,
+            password: data.password,
+          })
 
-            signIn(res.user, res.token)
-const destinations = {
-  administrateur: '/admin',
-  responsable: '/responsable',
-  intervenant: '/intervenant',
-  client: '/client',
-} as const
-
-navigate(destinations[res.user.role])
-
+      signIn(res.user, res.token)
+      navigate(destinations[res.user.role])
     } catch (err) {
       setError(errorMessage(err))
-
     } finally {
       setBusy(false)
     }
   }
-function startDemo() {
-  signInDemo('client')
-  navigate('/client')
-}
 
-  function startAdminDemo() {
-    signInAdminDemo()
-    navigate('/admin')
+  function startDemo(role: Role) {
+    signInDemo(role)
+    navigate(destinations[role])
   }
 
   return (
@@ -71,7 +69,11 @@ function startDemo() {
             </Field>
 
             <Field label="Pseudonyme (affiché aux autres)">
-              <input name="pseudonym" required pattern="[a-zA-Z0-9_\-]+" />
+              <input
+                name="pseudonym"
+                required
+                pattern="[a-zA-Z0-9_\-]+"
+              />
             </Field>
 
             <Field label="Rôle">
@@ -81,14 +83,19 @@ function startDemo() {
               </select>
             </Field>
 
-            <Field label="Téléphone (jamais visible par les autres)">
+            <Field label="Téléphone">
               <input name="phone" type="tel" />
             </Field>
           </>
         )}
 
         <Field label="E-mail">
-          <input name="email" type="email" required autoComplete="email" />
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+          />
         </Field>
 
         <Field label="Mot de passe">
@@ -102,43 +109,70 @@ function startDemo() {
         </Field>
 
         <Button type="submit" disabled={busy} className="w-full">
-          {busy ? 'Patientez…' : isRegister ? 'S’inscrire' : 'Se connecter'}
+          {busy
+            ? 'Patientez...'
+            : isRegister
+              ? "S'inscrire"
+              : 'Se connecter'}
         </Button>
 
         <button
           type="button"
-          onClick={() => setIsRegister(!isRegister)}
+          onClick={() => {
+            setIsRegister(!isRegister)
+            setError('')
+          }}
           className="w-full text-sm text-brand-700 underline"
         >
-          {isRegister ? 'J’ai déjà un compte' : 'Créer un compte'}
+          {isRegister ? "J'ai déjà un compte" : 'Créer un compte'}
         </button>
       </form>
 
       {!isRegister && (
         <div className="mt-6 space-y-3 border-t border-slate-200 pt-5">
-          <p className="text-center text-sm font-semibold text-slate-600">
-            Découvrir RelaisDiaspora
-          </p>
+          <div className="text-center">
+            <p className="font-bold text-[#14243A]">
+              Découvrir RelaisDiaspora
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Choisissez un espace pour tester la plateforme.
+            </p>
+          </div>
 
           <button
             type="button"
-            onClick={startDemo}
+            onClick={() => startDemo('client')}
             className="w-full rounded-xl border-2 border-[#D6AD60] bg-[#F4EAD5] px-5 py-3 font-bold text-[#14243A] transition hover:bg-[#EBD9B5]"
           >
-            Découvrir l’espace client
+            Découvrir l'espace Client
           </button>
 
           <button
             type="button"
-            onClick={startAdminDemo}
+            onClick={() => startDemo('intervenant')}
             className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
           >
-            <span className="mr-2">♙</span>
-            Découvrir l’espace administrateur
+            Découvrir l'espace Intervenant
           </button>
 
-          <p className="text-center text-xs text-slate-500">
-            Accès fictifs · Aucune connexion au serveur nécessaire
+          <button
+            type="button"
+            onClick={() => startDemo('responsable')}
+            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
+          >
+            Découvrir l'espace Responsable
+          </button>
+
+          <button
+            type="button"
+            onClick={() => startDemo('administrateur')}
+            className="w-full rounded-xl bg-[#14243A] px-5 py-3 font-bold text-white transition hover:bg-[#203A59]"
+          >
+            Découvrir l'espace Administrateur
+          </button>
+
+          <p className="pt-1 text-center text-xs text-slate-500">
+            Accès fictifs · Aucune connexion au serveur nécessaire.
           </p>
         </div>
       )}
