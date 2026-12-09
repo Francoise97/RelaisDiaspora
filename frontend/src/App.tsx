@@ -18,6 +18,7 @@ import Offers from './pages/Offers'
 import Payments from './pages/Payments'
 import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
+import ClientDashboard from './pages/ClientDashboard'
 
 export default function App() {
   return (
@@ -32,10 +33,10 @@ export default function App() {
           <Route path="/missions/:id" element={<Mission />} />
           <Route path="/history" element={<History />} />
 
-          <Route element={<ProtectedRoute allowedRoles={['client']} />}>
-            <Route path="/requests/new" element={<NewRequest />} />
-          </Route>
-
+<Route element={<ProtectedRoute allowedRoles={['client']} />}>
+  <Route path="/client" element={<ClientDashboard />} />
+  <Route path="/requests/new" element={<NewRequest />} />
+</Route>
           <Route element={<ProtectedRoute allowedRoles={['responsable', 'administrateur']} />}>
             <Route path="/moderation" element={<Moderation />} />
           </Route>

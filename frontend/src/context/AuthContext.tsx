@@ -22,7 +22,6 @@ const DEMO_USERS: Record<Role, User> = {
     role: 'client',
     status: 'active',
   },
-
   intervenant: {
     id: 1001,
     name: 'Intervenant Démonstration',
@@ -30,7 +29,6 @@ const DEMO_USERS: Record<Role, User> = {
     role: 'intervenant',
     status: 'active',
   },
-
   responsable: {
     id: 1002,
     name: 'Responsable Démonstration',
@@ -38,7 +36,6 @@ const DEMO_USERS: Record<Role, User> = {
     role: 'responsable',
     status: 'active',
   },
-
   administrateur: {
     id: 1000,
     name: 'Administrateur Démonstration',
@@ -115,6 +112,7 @@ export function AuthProvider({
 
     setIsDemo(false)
     setUser(u)
+    setLoading(false)
   }, [])
 
   const signInDemo = useCallback((role: Role = 'client') => {

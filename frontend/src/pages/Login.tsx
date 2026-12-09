@@ -28,24 +28,29 @@ export default function Login() {
         ? await register(data)
         : await login({ email: data.email, password: data.password })
 
-      signIn(res.user, res.token)
+            signIn(res.user, res.token)
 
-      navigate(
-        res.user.role === 'responsable' || res.user.role === 'administrateur'
-          ? '/moderation'
-          : '/requests'
-      )
+      const destination =
+        res.user.role === 'administrateur'
+          ? '/admin'
+          : res.user.role === 'responsable'
+            ? '/moderation'
+            : res.user.role === 'intervenant'
+              ? '/requests'
+              : '/client'
+
+      navigate(destination)
     } catch (err) {
       setError(errorMessage(err))
+
     } finally {
       setBusy(false)
     }
   }
-
-  function startDemo() {
-    signInDemo()
-    navigate('/requests')
-  }
+function startDemo() {
+  signInDemo('client')
+  navigate('/client')
+}
 
   function startAdminDemo() {
     signInAdminDemo()
