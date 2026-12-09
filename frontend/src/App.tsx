@@ -19,6 +19,7 @@ import Payments from './pages/Payments'
 import Statistics from './pages/Statistics'
 import Settings from './pages/Settings'
 import ClientDashboard from './pages/ClientDashboard'
+import IntervenantDashboard from './pages/IntervenantDashboard'
 
 export default function App() {
   return (
@@ -37,6 +38,11 @@ export default function App() {
   <Route path="/client" element={<ClientDashboard />} />
   <Route path="/requests/new" element={<NewRequest />} />
 </Route>
+
+<Route element={<ProtectedRoute allowedRoles={['intervenant']} />}>
+  <Route path="/intervenant" element={<IntervenantDashboard />} />
+</Route>
+
           <Route element={<ProtectedRoute allowedRoles={['responsable', 'administrateur']} />}>
             <Route path="/moderation" element={<Moderation />} />
           </Route>

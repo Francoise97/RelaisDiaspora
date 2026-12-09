@@ -29,17 +29,15 @@ export default function Login() {
         : await login({ email: data.email, password: data.password })
 
             signIn(res.user, res.token)
+const destinations = {
+  administrateur: '/admin',
+  responsable: '/moderation',
+  intervenant: '/intervenant',
+  client: '/client',
+} as const
 
-      const destination =
-        res.user.role === 'administrateur'
-          ? '/admin'
-          : res.user.role === 'responsable'
-            ? '/moderation'
-            : res.user.role === 'intervenant'
-              ? '/requests'
-              : '/client'
+navigate(destinations[res.user.role])
 
-      navigate(destination)
     } catch (err) {
       setError(errorMessage(err))
 
