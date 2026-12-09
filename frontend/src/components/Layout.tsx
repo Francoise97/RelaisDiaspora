@@ -41,7 +41,7 @@ const adminLinks = [
   { label: 'Utilisateurs', to: '/admin/utilisateurs', icon: icons.users },
   { label: 'Paiements', to: '/admin/paiements', icon: icons.payments },
   { label: 'Signalements', to: '/moderation', icon: icons.reports, badge: '2' },
-  { label: 'Statistiques', to: '/admin/statistiques', icon: icons.stats, soon: true },
+  { label: 'Statistiques', to: '/admin/statistiques', icon: icons.stats },
   { label: 'Paramètres', to: '/admin/parametres', icon: icons.settings, soon: true },
 ]
 
