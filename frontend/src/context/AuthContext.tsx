@@ -1,58 +1,94 @@
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react'
+
 import { fetchMe, logout as apiLogout } from '../api/endpoints'
 import { TOKEN_KEY } from '../api/client'
-import type { User } from '../lib/types'
+import type { Role, User } from '../lib/types'
 
 const DEMO_KEY = 'rd-demo-mode'
 const DEMO_ROLE_KEY = 'rd-demo-role'
 
-const DEMO_USER: User = {
-  id: 999,
-  name: 'Utilisateur Démonstration',
-  pseudonym: 'DemoClient',
-  role: 'client',
-  status: 'active',
+const DEMO_USERS: Record<Role, User> = {
+  client: {
+    id: 999,
+    name: 'Client Démonstration',
+    pseudonym: 'DemoClient',
+    role: 'client',
+    status: 'active',
+  },
+
+  intervenant: {
+    id: 1001,
+    name: 'Intervenant Démonstration',
+    pseudonym: 'DemoIntervenant',
+    role: 'intervenant',
+    status: 'active',
+  },
+
+  responsable: {
+    id: 1002,
+    name: 'Responsable Démonstration',
+    pseudonym: 'DemoResponsable',
+    role: 'responsable',
+    status: 'active',
+  },
+
+  administrateur: {
+    id: 1000,
+    name: 'Administrateur Démonstration',
+    pseudonym: 'AdminDemo',
+    role: 'administrateur',
+    status: 'active',
+  },
 }
 
-const DEMO_ADMIN: User = {
-  id: 1000,
-  name: 'Administrateur Démonstration',
-  pseudonym: 'AdminDemo',
-  role: 'administrateur',
-  status: 'active',
-}
+const getDemoUser = (): User => {
+  const savedRole = localStorage.getItem(DEMO_ROLE_KEY) as Role | null
 
-const getDemoUser = () =>
-  localStorage.getItem(DEMO_ROLE_KEY) === 'administrateur'
-    ? DEMO_ADMIN
-    : DEMO_USER
+  if (savedRole && savedRole in DEMO_USERS) {
+    return DEMO_USERS[savedRole]
+  }
+
+  return DEMO_USERS.client
+}
 
 type AuthState = {
   user: User | null
   loading: boolean
   isDemo: boolean
   signIn: (user: User, token: string) => void
-  signInDemo: () => void
+  signInDemo: (role?: Role) => void
   signInAdminDemo: () => void
   signOut: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   const [isDemo, setIsDemo] = useState(
-    () => localStorage.getItem(DEMO_KEY) === 'true'
+    () => localStorage.getItem(DEMO_KEY) === 'true',
   )
 
   const [user, setUser] = useState<User | null>(() =>
-    localStorage.getItem(DEMO_KEY) === 'true' ? getDemoUser() : null
+    localStorage.getItem(DEMO_KEY) === 'true'
+      ? getDemoUser()
+      : null,
   )
 
   const [loading, setLoading] = useState(
     () =>
       localStorage.getItem(DEMO_KEY) !== 'true' &&
-      !!localStorage.getItem(TOKEN_KEY)
+      !!localStorage.getItem(TOKEN_KEY),
   )
 
   useEffect(() => {
@@ -76,27 +112,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(DEMO_KEY)
     localStorage.removeItem(DEMO_ROLE_KEY)
     localStorage.setItem(TOKEN_KEY, token)
+
     setIsDemo(false)
     setUser(u)
   }, [])
 
-  const signInDemo = useCallback(() => {
+  const signInDemo = useCallback((role: Role = 'client') => {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.setItem(DEMO_KEY, 'true')
-    localStorage.setItem(DEMO_ROLE_KEY, 'client')
+    localStorage.setItem(DEMO_ROLE_KEY, role)
+
     setIsDemo(true)
-    setUser(DEMO_USER)
+    setUser(DEMO_USERS[role])
     setLoading(false)
   }, [])
 
   const signInAdminDemo = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.setItem(DEMO_KEY, 'true')
-    localStorage.setItem(DEMO_ROLE_KEY, 'administrateur')
-    setIsDemo(true)
-    setUser(DEMO_ADMIN)
-    setLoading(false)
-  }, [])
+    signInDemo('administrateur')
+  }, [signInDemo])
 
   const signOut = useCallback(async () => {
     if (!isDemo) {
@@ -110,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(DEMO_KEY)
     localStorage.removeItem(DEMO_ROLE_KEY)
+
     setIsDemo(false)
     setUser(null)
   }, [isDemo])
