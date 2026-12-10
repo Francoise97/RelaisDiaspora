@@ -1,6 +1,12 @@
 
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { errorMessage } from '../api/client'
+import { fetchRequests } from '../api/endpoints'
 import { useAuth } from '../context/AuthContext'
+import { TYPE_LABELS, type ServiceRequest } from '../lib/types'
+import { Alert } from '../components/ui'
 
 const stats = [
   {
@@ -33,13 +39,56 @@ const stats = [
   },
 ]
 
-const demandes = [
-  { id: 'RD-1024', client: 'Ama K.', service: 'Kit scolaire pour mes enfants', type: 'Aide', heure: 'Il y a 2 h' },
-  { id: 'RD-1023', client: 'Koffi A.', service: 'Médicaments pour ma mère', type: 'Santé', heure: 'Il y a 3 h' },
-  { id: 'RD-1022', client: 'Mawuli D.', service: "Transport vers l'hôpital", type: 'Urgence', heure: 'Il y a 4 h' },
-  { id: 'RD-1021', client: 'Akossiwa S.', service: 'Alimentation pour ma famille', type: 'Aide', heure: 'Il y a 5 h' },
+const demoRequests: ServiceRequest[] = [
+  {
+    id: 1024,
+    type: 'service',
+    title: 'Kit scolaire pour mes enfants',
+    description: 'Demande de fournitures scolaires.',
+    budget_cap: null,
+    location: 'Lome',
+    deadline: null,
+    status: 'en_attente',
+    client_id: 1001,
+    created_at: '2026-12-10T08:00:00',
+  },
+  {
+    id: 1023,
+    type: 'service',
+    title: 'Medicaments pour ma mere',
+    description: 'Aide pour acheter des medicaments.',
+    budget_cap: null,
+    location: 'Tokoin',
+    deadline: null,
+    status: 'en_attente',
+    client_id: 1002,
+    created_at: '2026-12-10T07:00:00',
+  },
+  {
+    id: 1022,
+    type: 'service',
+    title: "Transport vers l'hopital",
+    description: 'Besoin de transport.',
+    budget_cap: null,
+    location: 'Lome',
+    deadline: null,
+    status: 'en_attente',
+    client_id: 1003,
+    created_at: '2026-12-10T06:00:00',
+  },
+  {
+    id: 1021,
+    type: 'course',
+    title: 'Alimentation pour ma famille',
+    description: 'Achat de produits alimentaires.',
+    budget_cap: null,
+    location: 'Agoe',
+    deadline: null,
+    status: 'en_attente',
+    client_id: 1004,
+    created_at: '2026-12-10T05:00:00',
+  },
 ]
-
 const offres = [
   { title: 'Livreur moto – Quartier Bé', location: 'Lomé', salary: '50 000 - 80 000 FCFA', applications: 18 },
   { title: 'Livreur vélo – Tokoin', location: 'Lomé', salary: '40 000 - 60 000 FCFA', applications: 12 },
@@ -50,6 +99,33 @@ const chartDays = ['1/12', '5/12', '9/12', '13/12', '17/12', '21/12', '25/12', '
 
 export default function AdminDashboard() {
   const { user, isDemo } = useAuth()
+  const {
+    data,
+    error,
+    isLoading,
+  } = useQuery({
+    queryKey: ['admin-recent-requests'],
+    queryFn: () => fetchRequests(),
+    enabled: !isDemo,
+  })
+
+  const demandes = useMemo(() => {
+    const source = isDemo ? demoRequests : data ?? []
+
+    return [...source]
+      .sort((a, b) => {
+        const dateA = a.created_at
+          ? new Date(a.created_at).getTime()
+          : 0
+
+        const dateB = b.created_at
+          ? new Date(b.created_at).getTime()
+          : 0
+
+        return dateB - dateA
+      })
+      .slice(0, 4)
+  }, [isDemo, data])
 
   if (user?.role !== 'administrateur') {
     return (
@@ -257,46 +333,81 @@ export default function AdminDashboard() {
       <section className="grid gap-5 xl:grid-cols-3">
 
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#D6AD60] hover:shadow-lg xl:col-span-1">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-extrabold text-[#14243A]">Demandes récentes</h2>
-              <p className="mt-1 text-xs text-slate-500">Dernières demandes reçues</p>
-            </div>
-            <Link to="/requests" className="text-xs font-bold text-blue-700 transition hover:text-[#B38A43]">
-              Voir tout →
-            </Link>
+  <div className="flex items-center justify-between">
+    <div>
+      <h2 className="font-extrabold text-[#14243A]">
+        Demandes recentes
+      </h2>
+      <p className="mt-1 text-xs text-slate-500">
+        Dernieres demandes recues
+      </p>
+    </div>
+
+    <Link
+      to="/requests"
+      className="text-xs font-bold text-blue-700 transition hover:text-[#B38A43]"
+    >
+      Voir tout →
+    </Link>
+  </div>
+
+  {isDemo && (
+    <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+      Donnees fictives de demonstration.
+    </p>
+  )}
+
+  <div className="mt-4 space-y-3">
+    {isLoading && (
+      <p className="text-sm text-slate-500">
+        Chargement des demandes...
+      </p>
+    )}
+
+    {error && !isDemo && (
+      <Alert>
+        Impossible de charger les demandes : {errorMessage(error)}
+      </Alert>
+    )}
+
+    {!isLoading && !error && demandes.length === 0 && (
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+        Aucune demande recente disponible.
+      </p>
+    )}
+
+    {!isLoading && !error && demandes.map((demande) => (
+      <Link
+        key={demande.id}
+        to={isDemo ? '/requests' : `/requests/${demande.id}`}
+        className="block rounded-xl p-3 transition-all duration-200 hover:translate-x-1 hover:bg-slate-50"
+      >
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 rounded-md bg-blue-100 px-2 py-1 text-[10px] font-bold text-blue-700">
+            {TYPE_LABELS[demande.type]}
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-[#14243A]">
+              {demande.title}
+            </p>
+
+            <p className="mt-1 text-[10px] text-slate-400">
+              {demande.location || 'Lieu non precise'}
+              {' · '}
+              Client #{demande.client_id}
+            </p>
+
+            <p className="mt-1 text-[10px] font-medium text-slate-500">
+              Statut : {demande.status.replace(/_/g, ' ')}
+            </p>
           </div>
-
-          <div className="mt-4 space-y-3">
-            {demandes.map((demande) => (
-              <div
-                key={demande.id}
-                className="flex items-start gap-3 rounded-xl p-2 transition-all duration-200 hover:translate-x-1 hover:bg-slate-50"
-              >
-                <span className={`mt-0.5 rounded-md px-2 py-1 text-[10px] font-bold ${
-                  demande.type === 'Urgence'
-                    ? 'bg-red-100 text-red-700'
-                    : demande.type === 'Santé'
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-blue-100 text-blue-700'
-                }`}>
-                  {demande.type}
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#14243A]">
-                    {demande.service}
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    {demande.client} · {demande.heure}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        {/* Carte schématique illustrative */}
+        </div>
+      </Link>
+    ))}
+  </div>
+</article>
+{/* Carte schématique illustrative */}
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#D6AD60] hover:shadow-lg xl:col-span-1">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -373,7 +484,7 @@ export default function AdminDashboard() {
             </Link>
 
             <Link
-              to="/admin"
+              to="/admin/statistiques"
               className="flex min-h-24 flex-col items-center justify-center rounded-xl bg-[#E8A817] p-3 text-center text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#D99A0C] hover:shadow-lg"
             >
               <span className="text-2xl">📊</span>
