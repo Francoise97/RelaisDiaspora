@@ -3,34 +3,37 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BackgroundCarousel from './BackgroundCarousel'
 import { useOnlineStatus } from './useOnlineStatus'
+import logo from '../assets/relais-diaspora-logo.png'
 
-const icon = (d: string) => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    className="h-5 w-5 shrink-0"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d={d} />
-  </svg>
-)
+function GoogleIcon({
+  name,
+  className = 'h-5 w-5',
+}: {
+  name: string
+  className?: string
+}) {
+  return (
+    <span
+      className={`material-symbols-rounded inline-flex shrink-0 items-center justify-center ${className}`}
+      aria-hidden="true"
+    >
+      {name}
+    </span>
+  )
+}
 
 const icons = {
-  dashboard: icon('M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z'),
-  requests: icon('M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'),
-  missions: icon('M3 7h18v13H3zM3 7l2-4h14l2 4M9 12h6'),
-  jobs: icon('M3 7h18v14H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2'),
-  users: icon('M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6'),
-  payments: icon('M3 5h18v14H3zM3 10h18M7 15h4'),
-  reports: icon('M12 3v10M12 17h.01M5 21h14l-7-18z'),
-  stats: icon('M3 3v18h18M8 16v-4M13 16V6M18 16v-7'),
-  settings: icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z'),
-  logout: icon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'),
-  bell: icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'),
+  dashboard: 'dashboard',
+  requests: 'assignment',
+  missions: 'work_history',
+  jobs: 'work',
+  users: 'group',
+  payments: 'payments',
+  reports: 'report',
+  stats: 'bar_chart',
+  settings: 'settings',
+  logout: 'logout',
+  bell: 'notifications',
 }
 const adminLinks: {
   label: string
@@ -68,7 +71,7 @@ function AdminLayout({
           className="flex items-center gap-3 border-b border-white/10 px-5 py-5 transition hover:bg-white/5"
         >
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D6AD60] text-2xl">
-            🤝
+            <GoogleIcon name="handshake" className="text-2xl" />
           </span>
           <span>
             <span className="block text-lg font-extrabold leading-tight">Relais</span>
@@ -86,7 +89,7 @@ function AdminLayout({
                 title="Cette rubrique sera bientôt disponible"
                 className="flex shrink-0 cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white/45 md:w-full"
               >
-                {item.icon}
+                <GoogleIcon name={item.icon} />
                 <span>{item.label}</span>
                 <span className="ml-auto hidden text-[10px] md:inline">Bientôt</span>
               </span>
@@ -100,7 +103,7 @@ function AdminLayout({
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                {item.icon}
+                <GoogleIcon name={item.icon} />
                 <span>{item.label}</span>
                 {item.badge && (
                   <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -121,7 +124,7 @@ function AdminLayout({
 
         <div className="hidden p-4 md:block">
           <div className="rounded-2xl border border-[#D6AD60]/50 bg-white/5 p-4 text-center">
-            <div className="text-3xl">🤝</div>
+            <div className="text-3xl"><GoogleIcon name="handshake" className="text-2xl" /></div>
             <p className="mt-2 text-sm font-bold">Ensemble, connectons les opportunités !</p>
             <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#D6AD60]" />
           </div>
@@ -129,7 +132,7 @@ function AdminLayout({
             onClick={onSignOut}
             className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-white/70 transition hover:bg-red-500/15 hover:text-red-300"
           >
-            {icons.logout}
+            <GoogleIcon name="logout" />
             Déconnexion
           </button>
         </div>
@@ -150,7 +153,7 @@ function AdminLayout({
               aria-label="Notifications"
               className="relative rounded-xl p-2 text-slate-500 transition hover:bg-[#F4EAD5] hover:text-[#14243A]"
             >
-              {icons.bell}
+              <GoogleIcon name="notifications" />
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
             </button>
 
@@ -190,16 +193,16 @@ function BottomNav({
   return (
     <nav aria-label="Navigation mobile" className="fixed inset-x-0 bottom-0 z-20 border-t border-brand-100 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-md items-stretch gap-1 py-1.5">
-        <NavLink to="/requests" end className={() => `${item} ${tone(demandesActive)}`}>{icons.requests}<span>Demandes</span></NavLink>
-        <NavLink to="/history" className={({ isActive }) => `${item} ${tone(isActive)}`}>{icons.missions}<span>Historique</span></NavLink>
+        <NavLink to="/requests" end className={() => `${item} ${tone(demandesActive)}`}><GoogleIcon name="assignment" className="text-xl" /><span>Demandes</span></NavLink>
+        <NavLink to="/history" className={({ isActive }) => `${item} ${tone(isActive)}`}><GoogleIcon name="work_history" className="text-xl" /><span>Historique</span></NavLink>
         {role === 'client' && (
-          <NavLink to="/requests/new" className={({ isActive }) => `${item} ${tone(isActive)}`}>{icons.jobs}<span>Publier</span></NavLink>
+          <NavLink to="/requests/new" className={({ isActive }) => `${item} ${tone(isActive)}`}><GoogleIcon name="work" className="text-xl" /><span>Publier</span></NavLink>
         )}
         {(role === 'responsable' || role === 'administrateur') && (
-          <NavLink to="/moderation" className={({ isActive }) => `${item} ${tone(isActive)}`}>{icons.reports}<span>Modération</span></NavLink>
+          <NavLink to="/moderation" className={({ isActive }) => `${item} ${tone(isActive)}`}><GoogleIcon name="report" className="text-xl" /><span>Modération</span></NavLink>
         )}
         <button type="button" onClick={onSignOut} className={`${item} ${tone(false)}`}>
-          {icons.logout}<span>Déconnexion</span>
+          <GoogleIcon name="logout" /><span>Déconnexion</span>
         </button>
       </div>
     </nav>
@@ -226,8 +229,13 @@ export default function Layout() {
 
       <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="text-lg font-extrabold text-brand-700">
-            Relais Diaspora
+          <Link to="/" className="flex items-center gap-2 text-lg font-extrabold text-brand-700">
+            <img
+              src={logo}
+              alt="Logo Relais Diaspora"
+              className="h-10 w-10 object-contain"
+            />
+            <span>Relais Diaspora</span>
           </Link>
 
           <nav className={`${user ? 'hidden md:flex' : 'flex'} items-center gap-1`} aria-label="Navigation principale">
@@ -266,4 +274,6 @@ export default function Layout() {
     </div>
   )
 }
+
+
 
