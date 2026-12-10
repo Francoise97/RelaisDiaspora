@@ -1,8 +1,19 @@
-export type Role = 'client' | 'intervenant' | 'responsable' | 'administrateur'
+﻿export type Role = 'client' | 'intervenant' | 'responsable' | 'administrateur'
 
 export type User = { id: number; name: string; pseudonym: string; role: Role; status: string }
 
 export type RequestType = 'course' | 'service' | 'maison' | 'construction'
+
+export type Offer = {
+  id: number
+  request_id: number
+  intervenant_id: number
+  price: number
+  deadline: string | null
+  message: string | null
+  status: string
+  intervenant?: { pseudonym: string; status?: string }
+}
 
 export type ServiceRequest = {
   id: number
@@ -15,6 +26,7 @@ export type ServiceRequest = {
   status: string
   client_id: number
   created_at?: string | null
+  offers?: Offer[]
 }
 
 export type Message = {
@@ -70,17 +82,6 @@ export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
   rembourse: 'Remboursé',
 }
 
-export type Offer = {
-  id: number
-  request_id: number
-  intervenant_id: number
-  price: number
-  delay_hours: number
-  message: string | null
-  status: string
-  intervenant?: { pseudonym: string; status?: string }
-}
-
 export type MissionStep = { id: number; type: string; description: string | null; created_at: string | null }
 
 export type Mission = {
@@ -89,7 +90,6 @@ export type Mission = {
   client_id: number
   intervenant_id: number
   status: string
-  // Fourni par le backend au client uniquement, une fois (voir GET /missions/{id})
   delivery_code?: string
   steps?: MissionStep[]
 }

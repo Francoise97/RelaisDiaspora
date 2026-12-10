@@ -1,6 +1,6 @@
-import { api } from './client'
+﻿import { api } from './client'
 import { adaptMission, adaptRequest, adaptRequestList } from '../lib/adapt'
-import type { Alert, Message, Mission, Offer, ServiceRequest, User } from '../lib/types'
+import type { Alert, Message, Mission, ServiceRequest, User } from '../lib/types'
 
 export type AuthResponse = { user: User; token: string }
 
@@ -25,8 +25,12 @@ export const fetchRequest = (id: string) =>
 export const createRequest = (payload: Record<string, unknown>) =>
   api.post<{ data: ServiceRequest }>('/requests', payload).then((r) => r.data.data)
 
-export const sendOffer = (requestId: string, payload: { price: number; delay_hours: number; message?: string }) =>
-  api.post(`/requests/${requestId}/offers`, payload).then((r) => r.data.data)
+export const sendOffer = (requestId: string, payload: { price: number; deadline: string; message?: string }) =>
+  api.post(`/requests/${requestId}/offers`, {
+    prix_propose: payload.price,
+    delai_propose: payload.deadline,
+    message: payload.message,
+  }).then((r) => r.data.data)
 
 export const fetchMessages = (missionId: string) =>
   api.get<{ data: Message[] }>(`/missions/${missionId}/messages`).then((r) => r.data.data)
@@ -55,10 +59,17 @@ export const fetchMissionPayment = (missionId: string) =>
 // ---- Offres, missions, modération ----
 // NÉCESSITE GET /requests/{id}/offers côté backend (à demander au binôme)
 export const fetchOffers = (requestId: string) =>
-  api.get<{ data: Offer[] }>(`/requests/${requestId}/offers`).then((r) => r.data.data)
+  fetchRequest(requestId).then((request) => request.offers ?? [])
+
+export type AcceptOfferResponse = {
+  offer_id: number
+  mission_id: number
+  statut_mission: string
+  code_remise?: string
+}
 
 export const acceptOffer = (offerId: number) =>
-  api.post<{ data: Mission }>(`/offers/${offerId}/accept`).then((r) => r.data.data)
+  api.post<{ data: AcceptOfferResponse }>(`/offers/${offerId}/accept`).then((r) => r.data.data)
 
 // NÉCESSITE GET /missions/{id} côté backend
 export const fetchMission = (id: string): Promise<Mission> =>
@@ -90,3 +101,5 @@ export const openDispute = (paymentId: number, reason: string) =>
 // Décision du responsable : route existante, acteur « responsable » (OTP simulé comme les autres confirmations)
 export const decideDispute = (paymentId: number, decision: 'cloture' | 'rembourse', otp: string) =>
   api.post<{ data: Payment }>(`/payments/${paymentId}/confirm`, { actor: 'responsable', otp, decision }).then((r) => r.data.data)
+
+
