@@ -12,10 +12,6 @@ import { STEP_LABELS } from '../lib/types'
 
 const TIMELINE = ['attribuee', 'en_cours', 'preuve_deposee', 'en_route', 'livree', 'confirme']
 
-const ACTIONS: Record<string, string[]> = {
-  intervenant: ['en_cours', 'preuve_deposee', 'en_route'],
-  client: ['confirme'],
-}
 
 export default function Mission() {
   const { id = '' } = useParams()
@@ -49,7 +45,20 @@ export default function Mission() {
   })
 
   const current = mission.data ? TIMELINE.indexOf(mission.data.status) : -1
-  const actions = ACTIONS[user?.role ?? ''] ?? []
+  const status = mission.data?.status
+
+  const actions =
+    user?.role === 'intervenant'
+      ? status === 'attribuee'
+        ? ['en_cours']
+        : status === 'en_cours'
+          ? ['preuve_deposee']
+          : status === 'preuve_deposee'
+            ? ['en_route']
+            : []
+      : user?.role === 'client' && ['en_cours', 'livree'].includes(status ?? '')
+        ? ['confirme']
+        : []
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
