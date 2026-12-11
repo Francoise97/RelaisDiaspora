@@ -23,14 +23,15 @@ const periodData: Record<Period, PeriodData> = {
     requests: 48,
     missions: 31,
     revenue: 485000,
+
     chart: [
-      { label: 'Lun', requests: 8, missions: 5 },
-      { label: 'Mar', requests: 12, missions: 7 },
-      { label: 'Mer', requests: 6, missions: 4 },
-      { label: 'Jeu', requests: 10, missions: 6 },
-      { label: 'Ven', requests: 15, missions: 9 },
-      { label: 'Sam', requests: 9, missions: 6 },
-      { label: 'Dim', requests: 5, missions: 3 },
+      { label: 'Lun', requests: 6, missions: 4 },
+      { label: 'Mar', requests: 8, missions: 5 },
+      { label: 'Mer', requests: 5, missions: 3 },
+      { label: 'Jeu', requests: 7, missions: 4 },
+      { label: 'Ven', requests: 9, missions: 6 },
+      { label: 'Sam', requests: 8, missions: 5 },
+      { label: 'Dim', requests: 5, missions: 4 },
     ],
   },
   '30 jours': {
@@ -51,19 +52,20 @@ const periodData: Record<Period, PeriodData> = {
     requests: 356,
     missions: 124,
     revenue: 8720000,
+
     chart: [
-      { label: 'Jan', requests: 18, missions: 10 },
-      { label: 'Fév', requests: 22, missions: 14 },
-      { label: 'Mar', requests: 25, missions: 16 },
-      { label: 'Avr', requests: 20, missions: 13 },
-      { label: 'Mai', requests: 30, missions: 19 },
-      { label: 'Juin', requests: 27, missions: 17 },
-      { label: 'Juil', requests: 35, missions: 23 },
-      { label: 'Août', requests: 32, missions: 20 },
-      { label: 'Sep', requests: 40, missions: 25 },
-      { label: 'Oct', requests: 36, missions: 24 },
-      { label: 'Nov', requests: 42, missions: 28 },
-      { label: 'Déc', requests: 29, missions: 19 },
+      { label: 'Jan', requests: 18, missions: 6 },
+      { label: 'Fév', requests: 22, missions: 8 },
+      { label: 'Mar', requests: 25, missions: 9 },
+      { label: 'Avr', requests: 20, missions: 7 },
+      { label: 'Mai', requests: 30, missions: 10 },
+      { label: 'Juin', requests: 27, missions: 9 },
+      { label: 'Juil', requests: 35, missions: 11 },
+      { label: 'Août', requests: 32, missions: 10 },
+      { label: 'Sep', requests: 40, missions: 13 },
+      { label: 'Oct', requests: 36, missions: 12 },
+      { label: 'Nov', requests: 42, missions: 14 },
+      { label: 'Déc', requests: 29, missions: 15 },
     ],
   },
 }
@@ -158,11 +160,10 @@ export default function Statistics() {
               key={item}
               type="button"
               onClick={() => setPeriod(item)}
-              className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
-                period === item
-                  ? 'bg-[#14243A] text-white shadow-md'
-                  : 'bg-slate-100 text-slate-600 hover:bg-[#F4EAD5] hover:text-[#14243A]'
-              }`}
+              className={`rounded-xl px-4 py-2 text-sm font-bold transition ${period === item
+                ? 'bg-[#14243A] text-white shadow-md'
+                : 'bg-slate-100 text-slate-600 hover:bg-[#F4EAD5] hover:text-[#14243A]'
+                }`}
             >
               {item}
             </button>
@@ -278,15 +279,14 @@ export default function Statistics() {
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full ${
-                      index === 0
-                        ? 'bg-[#14243A]'
-                        : index === 1
-                          ? 'bg-[#D6AD60]'
-                          : index === 2
-                            ? 'bg-blue-400'
-                            : 'bg-emerald-400'
-                    }`}
+                    className={`h-full rounded-full ${index === 0
+                      ? 'bg-[#14243A]'
+                      : index === 1
+                        ? 'bg-[#D6AD60]'
+                        : index === 2
+                          ? 'bg-blue-400'
+                          : 'bg-emerald-400'
+                      }`}
                     style={{ width: `${category.percent}%` }}
                   />
                 </div>
