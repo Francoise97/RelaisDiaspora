@@ -181,4 +181,36 @@ describe('messagerie de la page Mission', () => {
 
     expect(input).toHaveValue('Je souhaite réessayer')
   })
+  it('affiche le chargement de la mission', async () => {
+    const deferred = createDeferred<never>()
+    mocks.fetchMission.mockReturnValue(deferred.promise)
+
+    setup()
+
+    expect(screen.getByText('Chargement de la mission...')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Confirmer/ })).not.toBeInTheDocument()
+
+    deferred.resolve({
+      id: 123,
+      request_id: 10,
+      client_id: 1,
+      intervenant_id: 2,
+      status: 'en_cours',
+      steps: [],
+    } as never)
+
+    expect(await screen.findByRole('button', { name: /Confirmer/ })).toBeInTheDocument()
+  })
+
+  it('affiche une erreur lorsque le chargement de la mission echoue', async () => {
+    mocks.fetchMission.mockRejectedValue(new Error('Erreur mission'))
+
+    setup()
+
+    expect(
+      await screen.findByText(/Impossible de charger la mission : Erreur mission/),
+    ).toBeInTheDocument()
+
+    expect(screen.queryByRole('button', { name: /Confirmer/ })).not.toBeInTheDocument()
+  })
 })

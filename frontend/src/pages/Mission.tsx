@@ -68,12 +68,21 @@ export default function Mission() {
             Suivi de mission #{id}
           </h1>
 
-          {mission.error && (
-            <p className="mt-2 text-xs text-ink/60">
-              Statut indisponible : le backend doit fournir GET /missions/{'{id}'}.
+          {mission.isPending && (
+            <p className="mt-3 text-sm text-ink/60" role="status">
+              Chargement de la mission...
             </p>
           )}
 
+          {mission.isError && (
+            <div className="mt-3">
+              <Alert>
+                Impossible de charger la mission : {errorMessage(mission.error)}
+              </Alert>
+            </div>
+          )}
+
+          {mission.isSuccess && (
           <ol className="mt-4 space-y-1">
             {TIMELINE.map((status, index) => {
               const done = current >= 0 && index < current
@@ -107,6 +116,7 @@ export default function Mission() {
               )
             })}
           </ol>
+          )}
 
           {step.error && (
             <div className="mt-3">
@@ -114,7 +124,7 @@ export default function Mission() {
             </div>
           )}
 
-          {actions.length > 0 && (
+          {mission.isSuccess && actions.length > 0 && (
             <div className="mt-4 grid gap-2">
               {actions.map((status) => (
                 <Button
@@ -131,14 +141,18 @@ export default function Mission() {
           )}
         </Card>
 
-        <MissionHistory steps={mission.data?.steps} />
+        {mission.isSuccess && (
+          <>
+            <MissionHistory steps={mission.data.steps} />
 
-        <DeliveryPanel
-          missionId={id}
-          status={mission.data?.status}
-          role={user?.role}
-          code={mission.data?.delivery_code}
-        />
+            <DeliveryPanel
+              missionId={id}
+              status={mission.data.status}
+              role={user?.role}
+              code={mission.data.delivery_code}
+            />
+          </>
+        )}
 
         <PaymentPanel missionId={id} />
       </div>
