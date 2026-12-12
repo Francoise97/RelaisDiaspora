@@ -2,7 +2,8 @@ import { api } from './client'
 import { adaptMission, adaptRequest, adaptRequestList } from '../lib/adapt'
 import { adaptPayment } from '../lib/adaptPayment'
 import { adaptUser } from '../lib/adaptUser'
-import type { Alert, Message, Mission, PaymentStatus, ServiceRequest, User } from '../lib/types'
+import { adaptAlertList, adaptDisputeList, type DisputeDecision } from '../lib/adaptModeration'
+import type { Message, Mission, PaymentStatus, ServiceRequest, User } from '../lib/types'
 
 export type AuthResponse = { user: User; token: string }
 
@@ -109,11 +110,18 @@ export const acceptOffer = (offerId: number) =>
 export const fetchMission = (id: string): Promise<Mission> =>
   api.get(`/missions/${id}`).then((r) => adaptMission(r.data.data))
 
-export const fetchAlerts = () =>
-  api.get<{ data: { data: Alert[] } }>('/back-office/alerts').then((r) => r.data.data.data)
+// ---- Moderation (routes /moderation du backend, premiere page de 25 resultats) ----
+export const fetchAlerts = () => api.get('/moderation/alerts').then((r) => adaptAlertList(r.data.data))
 
-export const decideAlert = (id: number, decision: string, status: 'resolved' | 'rejected') =>
-  api.post(`/back-office/alerts/${id}/decide`, { decision, status }).then((r) => r.data.data)
+// « traitee » ou « ignoree » : le backend n'enregistre pas de motif pour les alertes
+export const decideAlert = (id: number, status: 'resolved' | 'rejected') =>
+  api.patch(`/moderation/alerts/${id}`, { statut: status === 'resolved' ? 'traitee' : 'ignoree' }).then((r) => r.data.data)
+
+export const fetchDisputes = () => api.get('/moderation/disputes').then((r) => adaptDisputeList(r.data.data))
+
+// Decision du responsable : versement a l'intervenant ou remboursement du client (definitive)
+export const resolveDispute = (id: number, decision: DisputeDecision, comment?: string) =>
+  api.patch(`/moderation/disputes/${id}`, { decision, commentaire: comment || undefined }).then((r) => r.data.data)
 
 export const validateIntervenant = (userId: number) =>
   api.post(`/back-office/intervenants/${userId}/validate`).then((r) => r.data.data)
