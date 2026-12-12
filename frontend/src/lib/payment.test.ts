@@ -1,57 +1,55 @@
 import { describe, expect, it } from 'vitest'
-import { canDecide, canDispute, isDisputed, nextAction } from './payment'
-import type { PaymentStatus } from './types'
+import { canDispute, isDisputed, nextAction, waitingMessage } from './payment'
 
-describe('double confirmation du paiement', () => {
-  it("l'intervenant confirme la réception des fonds, pas le client", () => {
-    expect(nextAction('attente_fonds', 'intervenant')?.actor).toBe('intervenant')
-    expect(nextAction('attente_fonds', 'client')).toBeNull()
+describe('qui peut agir sur le paiement', () => {
+  it('le client lance le paiement quand la mission vient d’être attribuée', () => {
+    expect(nextAction(null, 'client', 'attribuee')).toBe('initiate')
+    expect(nextAction(null, 'client', 'en_cours')).toBeNull()
+    expect(nextAction(null, 'intervenant', 'attribuee')).toBeNull()
   })
-
-  it('le client confirme la livraison, pas l’intervenant', () => {
-    expect(nextAction('sequestre', 'client')?.actor).toBe('client')
-    expect(nextAction('sequestre', 'intervenant')).toBeNull()
+  it('un paiement en échec peut être relancé par le client', () => {
+    expect(nextAction('echec', 'client', 'attribuee')).toBe('initiate')
   })
-
-  it("l'intervenant clôture seulement après la confirmation du client", () => {
-    expect(nextAction('attente_confirmation', 'intervenant')?.label).toBe('Confirmer et clôturer')
-    expect(nextAction('attente_confirmation', 'client')).toBeNull()
+  it('le client débloque les fonds seulement après avoir confirmé la remise', () => {
+    expect(nextAction('sequestre', 'client', 'livree')).toBeNull()
+    expect(nextAction('sequestre', 'client', 'confirme')).toBe('release')
+    expect(nextAction('sequestre', 'intervenant', 'confirme')).toBeNull()
   })
-
-  it('un paiement clôturé ou en échec ne propose plus aucune action', () => {
-    const final: PaymentStatus[] = ['cloture', 'echec', 'rembourse']
-    for (const status of final) {
-      expect(nextAction(status, 'client')).toBeNull()
-      expect(nextAction(status, 'intervenant')).toBeNull()
+  it('l’intervenant clôture avec le code reçu du client', () => {
+    expect(nextAction('attente_confirmation', 'intervenant', 'confirme')).toBe('confirm-receipt')
+    expect(nextAction('attente_confirmation', 'client', 'confirme')).toBeNull()
+  })
+  it('un paiement clôturé ou en litige n’a plus d’action', () => {
+    for (const s of ['cloture', 'litige', 'rembourse'] as const) {
+      expect(nextAction(s, 'client', 'confirme')).toBeNull()
+      expect(nextAction(s, 'intervenant', 'confirme')).toBeNull()
     }
   })
+})
 
-  it('un responsable ou un visiteur ne peut pas confirmer à la place des parties', () => {
-    expect(nextAction('sequestre', 'responsable')).toBeNull()
-    expect(nextAction('attente_fonds', '')).toBeNull()
+describe('messages d’attente', () => {
+  it('dit ce qu’on attend', () => {
+    expect(waitingMessage('attente_fonds', 'client')).toMatch(/banque/)
+    expect(waitingMessage('sequestre', 'intervenant', 'en_cours')).toMatch(/faire avancer/)
+    expect(waitingMessage('sequestre', 'intervenant', 'confirme')).toMatch(/débloquer/)
+    expect(waitingMessage('attente_confirmation', 'client')).toMatch(/code de confirmation/)
+    expect(waitingMessage('litige', 'client')).toMatch(/Litige en cours/)
+  })
+  it('ne dit rien quand la personne doit agir', () => {
+    expect(waitingMessage('sequestre', 'client', 'confirme')).toBeNull()
+    expect(waitingMessage('attente_confirmation', 'intervenant')).toBeNull()
   })
 })
 
 describe('litige', () => {
-  it('seul le client peut contester, et seulement avant la clôture', () => {
+  it('le client conteste pendant le séquestre ou l’attente de clôture', () => {
     expect(canDispute('sequestre', 'client')).toBe(true)
     expect(canDispute('attente_confirmation', 'client')).toBe(true)
-    expect(canDispute('sequestre', 'intervenant')).toBe(false)
     expect(canDispute('cloture', 'client')).toBe(false)
-    expect(canDispute('attente_fonds', 'client')).toBe(false)
+    expect(canDispute('sequestre', 'intervenant')).toBe(false)
   })
-
-  it('un paiement contesté ou en litige est repéré', () => {
-    expect(isDisputed('contestation')).toBe(true)
+  it('reconnaît un paiement contesté', () => {
     expect(isDisputed('litige')).toBe(true)
     expect(isDisputed('sequestre')).toBe(false)
-  })
-
-  it('seul le responsable tranche un litige', () => {
-    expect(canDecide('litige', 'responsable')).toBe(true)
-    expect(canDecide('contestation', 'administrateur')).toBe(true)
-    expect(canDecide('litige', 'client')).toBe(false)
-    expect(canDecide('litige', 'intervenant')).toBe(false)
-    expect(canDecide('sequestre', 'responsable')).toBe(false)
   })
 })

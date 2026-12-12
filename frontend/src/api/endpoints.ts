@@ -1,7 +1,8 @@
 import { api } from './client'
 import { adaptMission, adaptRequest, adaptRequestList } from '../lib/adapt'
+import { adaptPayment } from '../lib/adaptPayment'
 import { adaptUser } from '../lib/adaptUser'
-import type { Alert, Message, Mission, ServiceRequest, User } from '../lib/types'
+import type { Alert, Message, Mission, PaymentStatus, ServiceRequest, User } from '../lib/types'
 
 export type AuthResponse = { user: User; token: string }
 
@@ -61,20 +62,33 @@ export const addStep = (missionId: string, type: string, opts: { description?: s
   return api.post(`/missions/${missionId}/steps`, form).then((r) => r.data.data)
 }
 
-// ---- Paiement (double confirmation) ----
+// ---- Paiement (flux du backend) ----
 import type { Payment } from '../lib/types'
 
-export const createPayment = (missionId: number, amount: number) =>
+// Cree le paiement de la mission (le montant est celui de l'offre acceptee). Rappeler la route renvoie le paiement existant.
+export const createPayment = (missionId: number) =>
+  api.post(`/missions/${missionId}/payments`).then((r) => adaptPayment(r.data.data, missionId))
+
+// Le client debloque le paiement avec son code de remise : le serveur renvoie le code de confirmation a 6 chiffres
+export const requestPayout = (paymentId: number, codeRemise: string) =>
   api
-    .post<{ data: Payment }>('/payments', { mission_id: missionId, amount }, { headers: { 'Idempotency-Key': crypto.randomUUID() } })
-    .then((r) => r.data.data)
+    .post(`/payments/${paymentId}/confirm`, { code_remise: codeRemise })
+    .then((r) => ({ status: r.data.data.statut_paiement as PaymentStatus, confirmationCode: (r.data.data.code_confirmation ?? null) as string | null }))
 
-export const confirmPayment = (paymentId: number, actor: 'client' | 'intervenant', otp: string) =>
-  api.post<{ data: Payment }>(`/payments/${paymentId}/confirm`, { actor, otp }).then((r) => r.data.data)
+// L'intervenant cloture avec le code a 6 chiffres recu du client
+export const confirmReceipt = (paymentId: number, codeConfirmation: string) =>
+  api
+    .post(`/payments/${paymentId}/confirm`, { code_confirmation: codeConfirmation })
+    .then((r) => ({ status: r.data.data.statut_paiement as PaymentStatus }))
 
-// NÉCESSITE une route backend GET /missions/{id}/payment (à demander au binôme)
-export const fetchMissionPayment = (missionId: string) =>
-  api.get<{ data: Payment | null }>(`/missions/${missionId}/payment`).then((r) => r.data.data)
+// NECESSITE une route backend GET /missions/{id}/payment (a demander au binome) : sans elle, le statut
+// n'est connu qu'apres une action faite sur cet ecran. Reponse attendue : { data: paiement | null }.
+export const fetchMissionPayment = (missionId: string): Promise<Payment | null> =>
+  api.get(`/missions/${missionId}/payment`).then((r) => (r.data.data ? adaptPayment(r.data.data, Number(missionId)) : null))
+
+// Le client ouvre un litige sur la mission (pendant le sequestre ou l'attente de cloture)
+export const openDispute = (missionId: string | number, motif: string) =>
+  api.post(`/missions/${missionId}/disputes`, { motif }).then((r) => r.data.data)
 
 // ---- Offres, missions, modération ----
 // NÉCESSITE GET /requests/{id}/offers côté backend (à demander au binôme)
@@ -113,12 +127,3 @@ export const fetchPendingIntervenants = () =>
 // Possible seulement quand la mission est « livrée » et le paiement sous séquestre.
 export const confirmDelivery = (missionId: string, code: string) =>
   api.post(`/missions/${missionId}/confirm-delivery`, { code_remise: code }).then((r) => r.data.data)
-
-// NÉCESSITE POST /payments/{id}/dispute côté backend (corps : { reason }) : sequestre -> contestation,
-// attente_confirmation -> litige. La machine d'états du backend les prévoit déjà, mais aucune route ne les déclenche.
-export const openDispute = (paymentId: number, reason: string) =>
-  api.post<{ data: Payment }>(`/payments/${paymentId}/dispute`, { reason }).then((r) => r.data.data)
-
-// Décision du responsable : route existante, acteur « responsable » (OTP simulé comme les autres confirmations)
-export const decideDispute = (paymentId: number, decision: 'cloture' | 'rembourse', otp: string) =>
-  api.post<{ data: Payment }>(`/payments/${paymentId}/confirm`, { actor: 'responsable', otp, decision }).then((r) => r.data.data)

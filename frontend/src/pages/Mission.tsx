@@ -197,7 +197,7 @@ export default function Mission() {
           </>
         )}
 
-        <PaymentPanel missionId={id} />
+        <PaymentPanel missionId={id} missionStatus={mission.isSuccess ? mission.data.status : undefined} />
       </div>
 
       <Card>
