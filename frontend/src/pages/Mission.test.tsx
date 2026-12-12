@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   fetchMessages: vi.fn(),
   postMessage: vi.fn(),
   addStep: vi.fn(),
+  auth: { role: 'client' },
 }))
 
 vi.mock('../api/endpoints', () => ({
@@ -28,8 +29,8 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
     user: {
       id: 1,
-      name: 'Client test',
-      role: 'client',
+      name: 'Utilisateur test',
+      role: mocks.auth.role,
     },
   }),
 }))
@@ -79,19 +80,21 @@ function createDeferred<T>() {
   return { promise, resolve }
 }
 
+const missionWith = (status: string) => ({
+  id: 123,
+  request_id: 10,
+  client_id: 1,
+  intervenant_id: 2,
+  status,
+  steps: [],
+})
+
 describe('messagerie de la page Mission', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.auth.role = 'client'
 
-    mocks.fetchMission.mockResolvedValue({
-      id: 123,
-      request_id: 10,
-      client_id: 1,
-      intervenant_id: 2,
-      status: 'en_cours',
-      steps: [],
-    })
-
+    mocks.fetchMission.mockResolvedValue(missionWith('en_cours'))
     mocks.fetchMessages.mockResolvedValue([])
     mocks.postMessage.mockResolvedValue({})
     mocks.addStep.mockResolvedValue({})
@@ -103,29 +106,21 @@ describe('messagerie de la page Mission', () => {
 
     setup()
 
-    expect(
-      screen.getByText('Chargement des messages...'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Chargement des messages...')).toBeInTheDocument()
 
     deferred.resolve([])
     expect(
-      await screen.findByText(
-        'Aucun message pour le moment. Commencez la conversation.',
-      ),
+      await screen.findByText('Aucun message pour le moment. Commencez la conversation.'),
     ).toBeInTheDocument()
   })
 
   it('affiche une erreur lorsque le chargement échoue', async () => {
-    mocks.fetchMessages.mockRejectedValue(
-      new Error('Erreur de connexion'),
-    )
+    mocks.fetchMessages.mockRejectedValue(new Error('Erreur de connexion'))
 
     setup()
 
     expect(
-      await screen.findByText(
-        /Impossible de charger les messages : Erreur de connexion/,
-      ),
+      await screen.findByText(/Impossible de charger les messages : Erreur de connexion/),
     ).toBeInTheDocument()
   })
 
@@ -133,9 +128,7 @@ describe('messagerie de la page Mission', () => {
     setup()
 
     expect(
-      await screen.findByText(
-        'Aucun message pour le moment. Commencez la conversation.',
-      ),
+      await screen.findByText('Aucun message pour le moment. Commencez la conversation.'),
     ).toBeInTheDocument()
   })
 
@@ -143,18 +136,13 @@ describe('messagerie de la page Mission', () => {
     const user = userEvent.setup()
     setup()
 
-    const input = screen.getByRole('textbox', {
-      name: 'Votre message',
-    })
+    const input = screen.getByRole('textbox', { name: 'Votre message' })
 
     await user.type(input, 'Bonjour, ma commande avance ?')
     await user.click(screen.getByRole('button', { name: 'Envoyer' }))
 
     await waitFor(() => {
-      expect(mocks.postMessage).toHaveBeenCalledWith(
-        '123',
-        'Bonjour, ma commande avance ?',
-      )
+      expect(mocks.postMessage).toHaveBeenCalledWith('123', 'Bonjour, ma commande avance ?')
       expect(input).toHaveValue('')
     })
   })
@@ -162,44 +150,31 @@ describe('messagerie de la page Mission', () => {
   it('conserve le texte lorsque l’envoi échoue', async () => {
     const user = userEvent.setup()
 
-    mocks.postMessage.mockRejectedValue(
-      new Error('Impossible d’envoyer le message'),
-    )
+    mocks.postMessage.mockRejectedValue(new Error('Impossible d’envoyer le message'))
 
     setup()
 
-    const input = screen.getByRole('textbox', {
-      name: 'Votre message',
-    })
+    const input = screen.getByRole('textbox', { name: 'Votre message' })
 
     await user.type(input, 'Je souhaite réessayer')
     await user.click(screen.getByRole('button', { name: 'Envoyer' }))
 
-    expect(
-      await screen.findByText('Impossible d’envoyer le message'),
-    ).toBeInTheDocument()
-
+    expect(await screen.findByText('Impossible d’envoyer le message')).toBeInTheDocument()
     expect(input).toHaveValue('Je souhaite réessayer')
   })
-  it('affiche le chargement de la mission', async () => {
+
+  it('affiche le chargement de la mission puis ses étapes', async () => {
     const deferred = createDeferred<never>()
     mocks.fetchMission.mockReturnValue(deferred.promise)
 
     setup()
 
     expect(screen.getByText('Chargement de la mission...')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Confirmer/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Livrée')).not.toBeInTheDocument()
 
-    deferred.resolve({
-      id: 123,
-      request_id: 10,
-      client_id: 1,
-      intervenant_id: 2,
-      status: 'en_cours',
-      steps: [],
-    } as never)
+    deferred.resolve(missionWith('en_cours') as never)
 
-    expect(await screen.findByRole('button', { name: /Confirmer/ })).toBeInTheDocument()
+    expect(await screen.findByText('Livrée')).toBeInTheDocument()
   })
 
   it('affiche une erreur lorsque le chargement de la mission echoue', async () => {
@@ -211,6 +186,91 @@ describe('messagerie de la page Mission', () => {
       await screen.findByText(/Impossible de charger la mission : Erreur mission/),
     ).toBeInTheDocument()
 
-    expect(screen.queryByRole('button', { name: /Confirmer/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Déclarer|Confirmer/ })).not.toBeInTheDocument()
   })
 })
+
+describe('progression de la mission', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.auth.role = 'client'
+    mocks.fetchMission.mockResolvedValue(missionWith('en_cours'))
+    mocks.fetchMessages.mockResolvedValue([])
+    mocks.addStep.mockResolvedValue({})
+  })
+
+  it('le client n’a aucun bouton de progression, même à « en cours » ou « livrée »', async () => {
+    for (const status of ['en_cours', 'livree']) {
+      mocks.fetchMission.mockResolvedValue(missionWith(status))
+      const { unmount } = renderAndKeep()
+      expect(await screen.findByText('Livrée')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Déclarer|Confirmer/ })).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('l’intervenant déclare l’étape suivante : la preuve est obligatoire en photo', async () => {
+    const user = userEvent.setup()
+    mocks.auth.role = 'intervenant'
+    setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Déclarer : Preuve déposée' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/photo de preuve est obligatoire/i)
+    expect(mocks.addStep).not.toHaveBeenCalled()
+  })
+
+  it('envoie la photo de preuve avec l’étape', async () => {
+    const user = userEvent.setup()
+    mocks.auth.role = 'intervenant'
+    setup()
+
+    const file = new File(['x'], 'preuve.png', { type: 'image/png' })
+    await user.upload(await screen.findByLabelText(/Photo de preuve/), file)
+    await user.type(screen.getByLabelText('Commentaire (facultatif)'), 'Colis remis au portail')
+    await user.click(screen.getByRole('button', { name: 'Déclarer : Preuve déposée' }))
+
+    await waitFor(() => {
+      expect(mocks.addStep).toHaveBeenCalledWith('123', 'preuve_deposee', {
+        description: 'Colis remis au portail',
+        photo: file,
+      })
+    })
+  })
+
+  it('l’intervenant peut déclarer « livrée » sans photo', async () => {
+    const user = userEvent.setup()
+    mocks.auth.role = 'intervenant'
+    mocks.fetchMission.mockResolvedValue(missionWith('en_route'))
+    setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Déclarer : Livrée' }))
+
+    await waitFor(() => {
+      expect(mocks.addStep).toHaveBeenCalledWith('123', 'livree', { description: undefined, photo: undefined })
+    })
+  })
+
+  it('une fois « livrée », l’intervenant attend la confirmation du client', async () => {
+    mocks.auth.role = 'intervenant'
+    mocks.fetchMission.mockResolvedValue(missionWith('livree'))
+    setup()
+
+    expect(await screen.findByText('Livrée')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Déclarer/ })).not.toBeInTheDocument()
+  })
+})
+
+// Variante de setup() qui renvoie aussi unmount (pour boucler sur plusieurs statuts)
+function renderAndKeep() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={['/missions/123']}>
+        <Routes>
+          <Route path="/missions/:id" element={<Mission />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}

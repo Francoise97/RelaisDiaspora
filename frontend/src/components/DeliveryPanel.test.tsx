@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DeliveryPanel from './DeliveryPanel'
 
 const mocks = vi.hoisted(() => ({
-  deliverMission: vi.fn(),
+  confirmDelivery: vi.fn(),
 }))
 
 vi.mock('../api/endpoints', () => ({
-  deliverMission: mocks.deliverMission,
+  confirmDelivery: mocks.confirmDelivery,
 }))
 
 vi.mock('../api/client', () => ({
@@ -30,112 +30,89 @@ function setup(props: {
     },
   })
 
-  render(
+  return render(
     <QueryClientProvider client={queryClient}>
       <DeliveryPanel
         missionId={props.missionId ?? '123'}
-        status={props.status ?? 'en_route'}
-        role={props.role ?? 'intervenant'}
+        status={props.status ?? 'livree'}
+        role={props.role ?? 'client'}
         code={props.code}
       />
     </QueryClientProvider>,
   )
 }
 
-describe('composant DeliveryPanel', () => {
+describe('composant DeliveryPanel (confirmation de la remise)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.deliverMission.mockResolvedValue({})
+    mocks.confirmDelivery.mockResolvedValue({})
   })
 
-  it('affiche le code au client', () => {
-    setup({
-      role: 'client',
-      status: 'en_route',
-      code: '123456',
-    })
+  it('affiche le code de remise au client pendant la mission', () => {
+    setup({ status: 'en_route', code: 'AB12CD34' })
 
-    expect(screen.getByText('Code de livraison')).toBeInTheDocument()
-    expect(
-      screen.getByLabelText('Code de livraison : 1 2 3 4 5 6'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Code de remise')).toBeInTheDocument()
+    expect(screen.getByLabelText('Code de remise : A B 1 2 C D 3 4')).toBeInTheDocument()
   })
 
   it('indique que le code est indisponible lorsqu’il manque', () => {
-    setup({
-      role: 'client',
-      status: 'en_route',
-    })
+    setup({ status: 'en_route' })
 
-    expect(
-      screen.getByText(/code n.est pas encore disponible/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/code n.est pas encore disponible/i)).toBeInTheDocument()
+  })
+
+  it('n’affiche rien à l’intervenant', () => {
+    const { container } = setup({ role: 'intervenant', status: 'en_route' })
+
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('désactive le bouton si le code est incomplet', async () => {
     const user = userEvent.setup()
     setup()
 
-    const input = screen.getByPlaceholderText('000000')
-    const button = screen.getByRole('button', { name: 'Valider' })
+    await user.type(screen.getByPlaceholderText('XXXXXXXX'), 'AB12CD3')
 
-    await user.type(input, '12345')
-
-    expect(button).toBeDisabled()
-    expect(mocks.deliverMission).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Confirmer la réception' })).toBeDisabled()
+    expect(mocks.confirmDelivery).not.toHaveBeenCalled()
   })
 
-  it('nettoie la saisie et envoie les six chiffres', async () => {
+  it('nettoie la saisie et envoie les huit caractères', async () => {
     const user = userEvent.setup()
     setup()
 
-    const input = screen.getByPlaceholderText('000000')
+    const input = screen.getByPlaceholderText('XXXXXXXX')
+    await user.type(input, 'ab12 cd-34')
 
-    await user.type(input, '12a 34-56')
+    expect(input).toHaveValue('AB12CD34')
 
-    expect(input).toHaveValue('123456')
-
-    await user.click(screen.getByRole('button', { name: 'Valider' }))
+    await user.click(screen.getByRole('button', { name: 'Confirmer la réception' }))
 
     await waitFor(() => {
-      expect(mocks.deliverMission).toHaveBeenCalledWith('123', '123456')
+      expect(mocks.confirmDelivery).toHaveBeenCalledWith('123', 'AB12CD34')
     })
   })
 
-  it('affiche une erreur si la validation échoue', async () => {
+  it('affiche une erreur si le code est refusé', async () => {
     const user = userEvent.setup()
-
-    mocks.deliverMission.mockRejectedValue(
-      new Error('Code incorrect'),
-    )
-
+    mocks.confirmDelivery.mockRejectedValue(new Error('Le code de remise est incorrect.'))
     setup()
 
-    await user.type(
-      screen.getByPlaceholderText('000000'),
-      '123456',
-    )
+    await user.type(screen.getByPlaceholderText('XXXXXXXX'), 'AB12CD34')
+    await user.click(screen.getByRole('button', { name: 'Confirmer la réception' }))
 
-    await user.click(screen.getByRole('button', { name: 'Valider' }))
-
-    expect(
-      await screen.findByText('Code incorrect'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Le code de remise est incorrect.')).toBeInTheDocument()
   })
 
-  it('confirme la livraison et vide le champ après succès', async () => {
+  it('confirme la réception et vide le champ après succès', async () => {
     const user = userEvent.setup()
     setup()
 
-    const input = screen.getByPlaceholderText('000000')
+    const input = screen.getByPlaceholderText('XXXXXXXX')
+    await user.type(input, 'ZZ99YY88')
+    await user.click(screen.getByRole('button', { name: 'Confirmer la réception' }))
 
-    await user.type(input, '654321')
-    await user.click(screen.getByRole('button', { name: 'Valider' }))
-
-    expect(
-      await screen.findByRole('status'),
-    ).toHaveTextContent('Livraison validée')
-
+    expect(await screen.findByRole('status')).toHaveTextContent('Réception confirmée')
     expect(input).toHaveValue('')
   })
 })

@@ -1,17 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessage } from '../api/client'
-import { deliverMission } from '../api/endpoints'
+import { confirmDelivery } from '../api/endpoints'
 import { cleanCode, deliveryView, isValidCode } from '../lib/delivery'
 import { Alert, Button, Card } from './ui'
 
 type Props = { missionId: string; status?: string; role?: string; code?: string }
 
+// Côté client uniquement : il garde son code de remise, puis le saisit pour confirmer la réception.
 export default function DeliveryPanel({ missionId, status, role, code }: Props) {
   const queryClient = useQueryClient()
   const [value, setValue] = useState('')
-  const deliver = useMutation({
-    mutationFn: (c: string) => deliverMission(missionId, c),
+  const confirm = useMutation({
+    mutationFn: (c: string) => confirmDelivery(missionId, c),
     onSuccess: () => {
       setValue('')
       queryClient.invalidateQueries({ queryKey: ['mission', missionId] })
@@ -23,16 +24,16 @@ export default function DeliveryPanel({ missionId, status, role, code }: Props) 
   if (view === 'show-code') {
     return (
       <Card>
-        <h2 className="text-lg font-bold">Code de livraison</h2>
+        <h2 className="text-lg font-bold">Code de remise</h2>
         <p className="mt-1 text-sm text-ink/70">
-          Donnez ce code à l’intervenant uniquement quand vous avez bien reçu l’objet ou le service.
+          Gardez ce code : il vous servira à confirmer la réception quand l’intervenant aura déclaré la livraison.
         </p>
         {code ? (
-          <p aria-label={`Code de livraison : ${code.split('').join(' ')}`} className="mt-4 rounded-xl bg-brand-50 py-4 text-center font-mono text-4xl font-extrabold tracking-[0.3em] text-brand-700">
+          <p aria-label={`Code de remise : ${code.split('').join(' ')}`} className="mt-4 rounded-xl bg-brand-50 py-4 text-center font-mono text-3xl font-extrabold tracking-[0.25em] text-brand-700">
             {code}
           </p>
         ) : (
-          <p className="mt-4 text-sm text-ink/60">Le code n’est pas encore disponible : le backend doit le fournir au client.</p>
+          <p className="mt-4 text-sm text-ink/60">Le code n’est pas encore disponible.</p>
         )}
       </Card>
     )
@@ -41,27 +42,28 @@ export default function DeliveryPanel({ missionId, status, role, code }: Props) 
   const valid = isValidCode(value)
   return (
     <Card>
-      <h2 className="text-lg font-bold">Valider la livraison</h2>
-      <p className="mt-1 text-sm text-ink/70">Demandez au client son code à 6 chiffres, puis saisissez-le ici.</p>
-      {deliver.error && <div className="mt-3"><Alert>{errorMessage(deliver.error)}</Alert></div>}
-      {deliver.isSuccess && <p role="status" className="mt-3 font-semibold text-brand-700">Livraison validée ✔</p>}
+      <h2 className="text-lg font-bold">Confirmer la réception</h2>
+      <p className="mt-1 text-sm text-ink/70">
+        L’intervenant a déclaré la livraison. Saisissez votre code de remise (8 caractères) pour confirmer que vous avez bien tout reçu.
+      </p>
+      {confirm.error && <div className="mt-3"><Alert>{errorMessage(confirm.error)}</Alert></div>}
+      {confirm.isSuccess && <p role="status" className="mt-3 font-semibold text-brand-700">Réception confirmée ✔</p>}
       <form
         className="mt-4 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          if (valid) deliver.mutate(value)
+          if (valid) confirm.mutate(value)
         }}
       >
         <input
           value={value}
           onChange={(e) => setValue(cleanCode(e.target.value))}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          aria-label="Code de livraison à 6 chiffres"
-          placeholder="000000"
-          className="w-full rounded-xl border border-brand-100 px-3 py-2 text-center font-mono text-xl tracking-[0.3em]"
+          autoComplete="off"
+          aria-label="Code de remise à 8 caractères"
+          placeholder="XXXXXXXX"
+          className="w-full rounded-xl border border-brand-100 px-3 py-2 text-center font-mono text-xl tracking-[0.25em]"
         />
-        <Button type="submit" disabled={!valid || deliver.isPending}>Valider</Button>
+        <Button type="submit" disabled={!valid || confirm.isPending}>Confirmer la réception</Button>
       </form>
     </Card>
   )

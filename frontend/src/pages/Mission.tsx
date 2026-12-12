@@ -6,18 +6,22 @@ import { addStep, fetchMessages, fetchMission, postMessage } from '../api/endpoi
 import DeliveryPanel from '../components/DeliveryPanel'
 import MissionHistory from '../components/MissionHistory'
 import PaymentPanel from '../components/PaymentPanel'
-import { Alert, Button, Card } from '../components/ui'
+import { Alert, Button, Card, Field } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { nextStepFor, photoRequired, validatePhoto } from '../lib/mission'
 import { STEP_LABELS } from '../lib/types'
 
 const TIMELINE = ['attribuee', 'en_cours', 'preuve_deposee', 'en_route', 'livree', 'confirme']
-
 
 export default function Mission() {
   const { id = '' } = useParams()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [messageBody, setMessageBody] = useState('')
+  const [description, setDescription] = useState('')
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [fileKey, setFileKey] = useState(0)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const mission = useQuery({
     queryKey: ['mission', id],
@@ -40,25 +44,40 @@ export default function Mission() {
   })
 
   const step = useMutation({
-    mutationFn: (status: string) => addStep(id, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['mission', id] }),
+    mutationFn: (v: { status: string; description?: string; photo?: File }) =>
+      addStep(id, v.status, { description: v.description, photo: v.photo }),
+    onSuccess: () => {
+      setDescription('')
+      setPhoto(null)
+      setFileKey((k) => k + 1)
+      queryClient.invalidateQueries({ queryKey: ['mission', id] })
+    },
   })
 
   const current = mission.data ? TIMELINE.indexOf(mission.data.status) : -1
-  const status = mission.data?.status
 
-  const actions =
-    user?.role === 'intervenant'
-      ? status === 'attribuee'
-        ? ['en_cours']
-        : status === 'en_cours'
-          ? ['preuve_deposee']
-          : status === 'preuve_deposee'
-            ? ['en_route']
-            : []
-      : user?.role === 'client' && ['en_cours', 'livree'].includes(status ?? '')
-        ? ['confirme']
-        : []
+  // Règle du backend : seul l'intervenant déclare les étapes ; le client confirme avec son code de remise
+  // (voir DeliveryPanel), il n'a donc aucun bouton de progression ici.
+  const next = mission.isSuccess ? nextStepFor(user?.role, mission.data.status) : null
+
+  function submitStep(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!next) return
+
+    if (photo) {
+      const problem = validatePhoto(photo)
+      if (problem) {
+        setFormError(problem)
+        return
+      }
+    } else if (photoRequired(next)) {
+      setFormError('Une photo de preuve est obligatoire pour cette étape.')
+      return
+    }
+
+    setFormError(null)
+    step.mutate({ status: next, description: description.trim() || undefined, photo: photo ?? undefined })
+  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -92,39 +111,39 @@ export default function Mission() {
           )}
 
           {mission.isSuccess && (
-          <ol className="mt-4 space-y-1">
-            {TIMELINE.map((status, index) => {
-              const done = current >= 0 && index < current
-              const now = index === current
+            <ol className="mt-4 space-y-1">
+              {TIMELINE.map((code, index) => {
+                const done = current >= 0 && index < current
+                const now = index === current
 
-              return (
-                <li key={status} className="flex items-center gap-3 py-1.5">
-                  <span
-                    aria-hidden
-                    className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
-                      done
-                        ? 'bg-brand-600 text-white'
-                        : now
-                          ? 'border-4 border-brand-600 bg-white'
-                          : 'border-2 border-ink/30'
-                    }`}
-                  >
-                    {done ? '✓' : ''}
-                  </span>
-
-                  <span className={now ? 'font-bold' : done ? '' : 'text-ink/60'}>
-                    {STEP_LABELS[status]}
-                  </span>
-
-                  {now && (
-                    <span className="ml-auto text-xs font-semibold text-brand-600">
-                      En cours
+                return (
+                  <li key={code} className="flex items-center gap-3 py-1.5">
+                    <span
+                      aria-hidden
+                      className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
+                        done
+                          ? 'bg-brand-600 text-white'
+                          : now
+                            ? 'border-4 border-brand-600 bg-white'
+                            : 'border-2 border-ink/30'
+                      }`}
+                    >
+                      {done ? '✓' : ''}
                     </span>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
+
+                    <span className={now ? 'font-bold' : done ? '' : 'text-ink/60'}>
+                      {STEP_LABELS[code]}
+                    </span>
+
+                    {now && (
+                      <span className="ml-auto text-xs font-semibold text-brand-600">
+                        En cours
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
           )}
 
           {step.error && (
@@ -133,20 +152,35 @@ export default function Mission() {
             </div>
           )}
 
-          {mission.isSuccess && actions.length > 0 && (
-            <div className="mt-4 grid gap-2">
-              {actions.map((status) => (
-                <Button
-                  key={status}
-                  disabled={step.isPending}
-                  onClick={() => step.mutate(status)}
-                >
-                  {user?.role === 'client'
-                    ? 'Confirmer la réception'
-                    : `Déclarer : ${STEP_LABELS[status]}`}
-                </Button>
-              ))}
-            </div>
+          {next && (
+            <form onSubmit={submitStep} className="mt-4 space-y-3">
+              <Field label="Commentaire (facultatif)">
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  maxLength={2000}
+                  rows={2}
+                />
+              </Field>
+
+              <Field label={photoRequired(next) ? 'Photo de preuve (jpg ou png, 5 Mo max)' : 'Photo (facultatif, jpg ou png, 5 Mo max)'}>
+                <input
+                  key={fileKey}
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  onChange={(e) => {
+                    setPhoto(e.target.files?.[0] ?? null)
+                    setFormError(null)
+                  }}
+                />
+              </Field>
+
+              {formError && <Alert>{formError}</Alert>}
+
+              <Button type="submit" disabled={step.isPending} className="w-full">
+                {`Déclarer : ${STEP_LABELS[next]}`}
+              </Button>
+            </form>
           )}
         </Card>
 
