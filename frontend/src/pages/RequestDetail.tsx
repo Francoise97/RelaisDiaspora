@@ -1,10 +1,11 @@
-﻿import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { fetchRequest, sendOffer } from '../api/endpoints'
 import { Alert, Button, Card, Field } from '../components/ui'
 import OffersPanel from '../components/OffersPanel'
 import { useAuth } from '../context/AuthContext'
+import { requestStatusLabel } from '../lib/requestStatus'
 import { TYPE_LABELS } from '../lib/types'
 
 export default function RequestDetail() {
@@ -63,7 +64,7 @@ export default function RequestDetail() {
           </dd>
 
           <dt className="text-ink/60">Statut</dt>
-          <dd>{request.status}</dd>
+          <dd>{requestStatusLabel(request.status)}</dd>
         </dl>
       </Card>
 
@@ -121,4 +122,3 @@ export default function RequestDetail() {
     </div>
   )
 }
-
