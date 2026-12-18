@@ -135,3 +135,13 @@ export const fetchPendingIntervenants = () =>
 // Possible seulement quand la mission est « livrée » et le paiement sous séquestre.
 export const confirmDelivery = (missionId: string, code: string) =>
   api.post(`/missions/${missionId}/confirm-delivery`, { code_remise: code }).then((r) => r.data.data)
+
+// ---- Appel audio LiveKit (F11) ----
+// Le backend renvoie { data: { token, url } } : jeton court + URL du serveur LiveKit.
+export type CallToken = { token: string; url: string }
+
+export const getCallToken = (missionId: string): Promise<CallToken> =>
+  api.post(`/missions/${missionId}/call-token`).then((r) => ({
+    token: r.data.data.token as string,
+    url: r.data.data.url as string,
+  }))
