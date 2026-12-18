@@ -1,61 +1,63 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Comptes de démonstration créés avec artisan tinker / seeder
-const CLIENT = { email: 'test@example.com', password: 'password' }
-const INTERVENANT = { email: 'interv@demo.fr', password: 'password123' }
-const RESPONSABLE = { email: 'resp@demo.fr', password: 'password123' }
+type NewAccount = {
+  name: string
+  pseudonym: string
+  role: 'client' | 'intervenant'
+  email: string
+  password: string
+}
 
-async function login(page: Page, who: { email: string; password: string }) {
+async function register(page: Page, who: NewAccount) {
   await page.goto('/login')
-  await page.getByLabel('E-mail').fill(who.email)
+  await page.getByRole('button', { name: /Pas encore de compte/i }).click()
+  await page.getByLabel('Nom complet').fill(who.name)
+  await page.getByLabel('Pseudonyme').fill(who.pseudonym)
+  await page.getByLabel('Votre profil').selectOption(who.role)
+  await page.getByLabel('Téléphone').fill('90000000')
+  await page.getByLabel('Adresse e-mail').fill(who.email)
   await page.getByLabel('Mot de passe').fill(who.password)
-  await page.getByRole('button', { name: 'Se connecter' }).click()
+  await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  await page.waitForTimeout(1500)
+  const alerts = await page.getByRole('alert').allTextContents()
+  if (alerts.length) console.log('ERREUR UI:', alerts)
 }
 
 test('un visiteur non connecté est renvoyé vers la connexion', async ({ page }) => {
   await page.goto('/requests')
-  await expect(page.getByRole('heading', { name: 'Connexion' })).toBeVisible()
+  await expect(page).toHaveURL(/\/login/)
+  await expect(page.getByRole('heading', { name: 'Bienvenue !' })).toBeVisible()
 })
 
-test('le responsable arrive sur la modération', async ({ page }) => {
-  await login(page, RESPONSABLE)
-  await expect(page).toHaveURL(/\/moderation/)
-  await expect(page.getByRole('heading', { name: 'Alertes et litiges' })).toBeVisible()
-})
+test('un client s’inscrit puis publie une demande', async ({ page }) => {
+  const stamp = Date.now()
+  const titre = `Livraison e2e ${stamp}`
 
-test('le client publie une demande puis l’intervenant envoie une offre', async ({ page, browser }) => {
-  const titre = `Livraison e2e ${Date.now()}`
+  await register(page, {
+    name: 'Client E2E',
+    pseudonym: `client${stamp}`,
+    role: 'client',
+    email: `e2e-client-${stamp}@example.com`,
+    password: 'password123',
+  })
 
-  // 1. Le client publie
-  await login(page, CLIENT)
-  await expect(page).toHaveURL(/\/requests/)
+  await expect(page).toHaveURL(/\/client/)
+
   await page.goto('/requests/new')
   await page.getByLabel('Titre').fill(titre)
   await page.getByLabel('Description').fill('Livrer un colis à Lomé')
   await page.getByLabel('Budget plafond (FCFA)').fill('20000')
   await page.getByLabel('Lieu approximatif').fill('Lomé')
   await page.getByRole('button', { name: 'Publier' }).click()
-  await expect(page.getByText(titre).first()).toBeVisible()
 
-  // 2. L'intervenant (autre session) voit la demande et fait une offre
-  const ctx = await browser.newContext()
-  const p2 = await ctx.newPage()
-  await login(p2, INTERVENANT)
-  await expect(p2).toHaveURL(/\/requests/)
-  await p2.getByText(titre).first().click()
-  await p2.getByLabel('Prix (FCFA)').fill('15000')
-  await p2.getByLabel('Délai (heures)').fill('24')
-  await p2.getByLabel('Message').fill('Je peux le faire demain')
-  await p2.getByRole('button', { name: 'Envoyer l’offre' }).click()
-  await expect(p2.getByText('Offre envoyée')).toBeVisible()
-  await ctx.close()
+  await expect(page).toHaveURL(/\/requests/)
+  await expect(page.getByText(titre).first()).toBeVisible()
 })
 
-// Suite du parcours : nécessite les routes backend GET /requests/{id}/offers, GET /missions/{id}
-// et GET /missions/{id}/payment. À activer (retirer .fixme) quand le binôme les a ajoutées.
-test.fixme('acceptation de l’offre, suivi, double confirmation du paiement, clôture', async () => {
-  // client : "Choisir cette offre" -> mission -> "Initier le paiement"
-  // intervenant : "Confirmer la réception des fonds"
-  // client : "Confirmer la livraison"
-  // intervenant : "Confirmer et clôturer" -> "Paiement clôturé ✔"
+test.fixme('un intervenant validé envoie une offre sur la demande d’un client', async () => {
+  // Nécessite un intervenant validé côté backend (statut_compte = active)
+})
+
+test.fixme('le responsable ouvre la modération', async () => {
+  // Nécessite un compte responsable créé côté backend
 })

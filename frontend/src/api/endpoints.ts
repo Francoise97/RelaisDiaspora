@@ -16,6 +16,8 @@ export const login = (p: { email: string; password: string }): Promise<AuthRespo
 export const register = (p: Record<string, string>): Promise<AuthResponse> =>
   api
     .post('/auth/register', {
+      name: p.name,
+      nom: p.name,
       email: p.email,
       mot_de_passe: p.password,
       mot_de_passe_confirmation: p.password,
