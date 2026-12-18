@@ -5,22 +5,26 @@ const steps = [
   {
     n: 1,
     title: 'Publier',
-    desc: "Décrivez votre mission depuis l'étranger en moins de 3 minutes.",
+    tag: 'Moins de 3 min',
+    desc: "Décrivez votre mission depuis l'étranger : articles, service, maison ou chantier.",
   },
   {
     n: 2,
     title: 'Choisir',
-    desc: "Comparez les offres d'intervenants validés et choisissez la meilleure.",
+    tag: 'Offres comparées',
+    desc: "Comparez les propositions des intervenants validés et retenez la meilleure.",
   },
   {
     n: 3,
     title: 'Suivre',
-    desc: 'Suivez chaque étape avec photos et preuves horodatées.',
+    tag: 'Preuves horodatées',
+    desc: 'Chaque étape est déclarée avec photos et preuves consultables en temps réel.',
   },
   {
     n: 4,
     title: 'Confirmer',
-    desc: "Le paiement n'est libéré qu'après votre code de remise à usage unique.",
+    tag: 'Code à usage unique',
+    desc: "Le paiement n'est libéré qu'après réception du code de remise par le client.",
   },
 ]
 
@@ -28,22 +32,34 @@ const missionTypes = [
   {
     icon: 'shopping_cart',
     title: 'Courses',
-    desc: "Liste d'articles, budget plafond, lieu de livraison, reçu d'achat.",
+    desc: "Liste d'articles, budget plafond, lieu de livraison et reçu d'achat.",
+    tags: ['Budget plafond', "Reçu d'achat"],
+    accent: 'border-t-amber-400',
+    iconBg: 'bg-amber-50 text-amber-700',
   },
   {
     icon: 'assignment',
     title: 'Services',
-    desc: 'Démarches administratives, rendez-vous, compte rendu.',
+    desc: 'Démarches administratives, rendez-vous et compte rendu détaillé.',
+    tags: ['Rendez-vous', 'Compte rendu'],
+    accent: 'border-t-sky-400',
+    iconBg: 'bg-sky-50 text-sky-700',
   },
   {
     icon: 'home',
     title: 'Maison vide',
-    desc: 'Surveillance, période, rapport avec photos. Adresse révélée après choix.',
+    desc: 'Surveillance pendant une période donnée, rapport photo. Adresse révélée après choix.',
+    tags: ['Adresse masquée', 'Rapport photo'],
+    accent: 'border-t-emerald-400',
+    iconBg: 'bg-emerald-50 text-emerald-700',
   },
   {
     icon: 'construction',
     title: 'Construction',
-    desc: 'Description, devis, preuves photo datées, paiement par jalon.',
+    desc: 'Description des travaux, devis, preuves photo datées et paiement par jalon.',
+    tags: ['Devis', 'Paiement par jalon'],
+    accent: 'border-t-orange-400',
+    iconBg: 'bg-orange-50 text-orange-700',
   },
 ]
 
@@ -51,22 +67,49 @@ const trustPoints = [
   {
     icon: 'visibility_off',
     title: 'Contacts masqués',
+    badge: 'Automatique',
     desc: 'Aucun numéro ni e-mail visible. Chat et appels intégrés, coordonnées détectées côté serveur.',
   },
   {
     icon: 'lock',
     title: 'Fonds bloqués',
-    desc: "Le paiement reste en séquestre jusqu'à confirmation de la réception.",
+    badge: 'Séquestre',
+    desc: "Le paiement reste bloqué jusqu'à confirmation de la réception par le client.",
   },
   {
-    icon: 'verified',
+    icon: 'verified_user',
     title: 'Intervenants validés',
+    badge: 'Validation humaine',
     desc: 'Chaque intervenant est vérifié par un responsable avant de proposer ses services.',
   },
   {
     icon: 'gavel',
     title: 'Litiges arbitrés',
-    desc: 'Un responsable tranche et sa décision est tracée.',
+    badge: 'Décision tracée',
+    desc: 'Un responsable examine les preuves, tranche et consigne sa décision.',
+  },
+]
+
+const comparison = [
+  {
+    today: "Un proche sert d'intermédiaire",
+    risk: 'Dépendance et malentendus',
+    solution: 'Intervenants inscrits, validés et offres comparables.',
+  },
+  {
+    today: 'Nouvelles par appels et messages dispersés',
+    risk: 'Aucune preuve, aucun historique',
+    solution: 'Étapes horodatées, photos, reçu et code de remise.',
+  },
+  {
+    today: "L'argent est envoyé avant le travail",
+    risk: 'Mission non faite, montant contesté',
+    solution: 'Fonds bloqués puis libérés après confirmation de réception.',
+  },
+  {
+    today: 'Numéros échangés librement',
+    risk: 'Harcèlement, transaction hors plateforme',
+    solution: 'Chat et appels intégrés, contacts masqués et détectés.',
   },
 ]
 
@@ -97,59 +140,100 @@ const personas = [
   },
 ]
 
+const stats = [
+  { value: '405,8 Mds', label: 'FCFA transferts Togo 2024' },
+  { value: '4 types', label: 'de missions disponibles' },
+  { value: '< 3 min', label: 'pour publier une demande' },
+  { value: '0 contact', label: 'exposé sur la plateforme' },
+]
+
 export default function Home() {
   const { user } = useAuth()
   const ctaLink = user ? '/requests/new' : '/login'
   const ctaLabel = user ? 'Publier une demande' : 'Commencer'
 
   return (
-    <div className="space-y-12 rounded-3xl border border-white/70 bg-white/85 p-6 shadow-lg backdrop-blur-md md:space-y-16 md:p-10">
+    <div className="space-y-12 rounded-3xl border border-white/70 bg-white/90 p-6 shadow-xl backdrop-blur-md md:space-y-16 md:p-10">
       {/* Hero */}
-      <section className="mx-auto max-w-3xl text-center">
-        <div className="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/90 via-white/85 to-white/90 p-6 shadow-sm md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
+      <section className="mx-auto max-w-4xl text-center">
+        <div className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50/95 via-white/90 to-amber-50/70 p-6 shadow-sm md:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-200/30 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-amber-200/30 blur-2xl" />
+
+          <span className="relative inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/85 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
+            <span className="h-2 w-2 rounded-full bg-brand-600" />
             Depuis l'étranger, agir au pays
-          </p>
-          <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-5xl">
+          </span>
+
+          <h1 className="relative mt-4 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
             Organisez une mission en toute confiance.
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-ink/90">
+
+          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-ink/90">
             Course, service, maison à surveiller ou suivi de chantier : vos contacts restent
             privés et le paiement n'est libéré qu'après votre confirmation.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+
+          <div className="relative mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to={ctaLink}
-              className="inline-block rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lg"
             >
               {ctaLabel}
+              <span className="material-symbols-rounded text-lg">arrow_forward</span>
             </Link>
             <Link
               to={user ? '/requests' : '/login'}
-              className="inline-block rounded-xl border border-brand-100 bg-white/90 px-6 py-3 font-semibold text-brand-700 transition hover:bg-brand-50"
+              className="inline-block rounded-xl border border-brand-200 bg-white/95 px-6 py-3 font-semibold text-brand-700 transition hover:-translate-y-0.5 hover:bg-brand-50"
             >
               {user ? 'Voir les demandes' : 'Se connecter'}
             </Link>
           </div>
+
+          <div className="relative mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold text-ink/75">
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Contacts masqués</span>
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Paiement séquestré</span>
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Preuves photo datées</span>
+          </div>
+
+          <dl className="relative mt-8 grid grid-cols-2 gap-3 border-t border-brand-100 pt-5 md:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="rounded-xl bg-white/75 px-3 py-2 text-center">
+                <dt className="text-lg font-extrabold tabular-nums text-brand-700">{s.value}</dt>
+                <dd className="text-[11px] font-medium text-ink/70">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* Comment ça marche */}
       <section>
-        <h2 className="text-2xl font-extrabold md:text-3xl">Comment ça marche</h2>
-        <p className="mt-2 max-w-2xl text-ink/80">
-          Quatre étapes, de la publication à la confirmation de réception.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-extrabold md:text-3xl">Comment ça marche</h2>
+            <p className="mt-2 max-w-2xl text-ink/80">
+              Quatre étapes claires, de la publication à la confirmation de réception.
+            </p>
+          </div>
+        </div>
+
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s) => (
             <li
               key={s.n}
-              className="rounded-2xl border border-brand-100 bg-white/95 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-500 hover:shadow-md"
+              className="group relative overflow-hidden rounded-2xl border border-brand-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-lg"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-extrabold text-white">
-                {s.n}
-              </span>
-              <p className="mt-3 font-bold">{s.title}</p>
+              <div className="absolute inset-x-0 top-0 h-1 bg-brand-500/80 transition group-hover:bg-brand-600" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-extrabold text-white shadow-sm">
+                  {s.n}
+                </span>
+                <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700">
+                  {s.tag}
+                </span>
+              </div>
+              <p className="mt-3 text-base font-extrabold">{s.title}</p>
               <p className="mt-1 text-sm text-ink/80">{s.desc}</p>
             </li>
           ))}
@@ -160,24 +244,67 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">Quatre types de missions</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Un seul moteur de demandes, adapté à chaque besoin.
+          Un seul moteur de demandes, adapté à chaque besoin au pays.
         </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {missionTypes.map((m) => (
-            <div
+            <article
               key={m.title}
-              className="rounded-2xl border border-brand-100 bg-white/95 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
+              className={`flex flex-col rounded-2xl border border-brand-100 border-t-4 ${m.accent} bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg`}
             >
               <span
-                className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700"
+                className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl ${m.iconBg}`}
                 aria-hidden="true"
               >
-                <span className="material-symbols-rounded text-2xl leading-none">
-                  {m.icon}
-                </span>
+                <span className="material-symbols-rounded text-2xl leading-none">{m.icon}</span>
               </span>
-              <h3 className="font-bold">{m.title}</h3>
-              <p className="mt-1 text-sm text-ink/80">{m.desc}</p>
+              <h3 className="text-lg font-extrabold">{m.title}</h3>
+              <p className="mt-1 flex-1 text-sm text-ink/80">{m.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {m.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-brand-100 bg-brand-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Aujourd'hui vs Relais Diaspora */}
+      <section>
+        <h2 className="text-2xl font-extrabold md:text-3xl">Ce qui change avec Relais Diaspora</h2>
+        <p className="mt-2 max-w-2xl text-ink/80">
+          Les difficultés concrètes de la diaspora et la réponse apportée par la plateforme.
+        </p>
+
+        <div className="mt-6 space-y-3">
+          {comparison.map((row) => (
+            <div
+              key={row.today}
+              className="grid gap-3 rounded-2xl border border-brand-100 bg-white/95 p-4 shadow-sm transition hover:border-brand-300 hover:shadow-md md:grid-cols-3 md:items-center"
+            >
+              <div className="rounded-xl bg-rose-50/80 px-3 py-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-rose-700">
+                  Aujourd'hui
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-ink/90">{row.today}</p>
+                <p className="text-xs text-ink/65">{row.risk}</p>
+              </div>
+              <div className="hidden justify-center text-brand-400 md:flex">
+                <span className="material-symbols-rounded text-2xl">arrow_forward</span>
+              </div>
+              <div className="rounded-xl bg-emerald-50/80 px-3 py-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                  Avec Relais Diaspora
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-ink/90">{row.solution}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -187,24 +314,28 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">La confiance par défaut</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Ce qui protège le client, l'intervenant et la plateforme.
+          Ce qui protège le client, l'intervenant et la plateforme à chaque étape.
         </p>
+
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {trustPoints.map((t) => (
             <div
               key={t.title}
-              className="flex gap-4 rounded-2xl border border-brand-100 bg-white/95 p-5 shadow-sm transition duration-200 hover:border-brand-300 hover:shadow-md"
+              className="flex gap-4 rounded-2xl border border-brand-100 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
             >
               <span
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"
                 aria-hidden="true"
               >
-                <span className="material-symbols-rounded text-2xl leading-none">
-                  {t.icon}
-                </span>
+                <span className="material-symbols-rounded text-2xl leading-none">{t.icon}</span>
               </span>
-              <div>
-                <h3 className="font-bold">{t.title}</h3>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-extrabold">{t.title}</h3>
+                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                    {t.badge}
+                  </span>
+                </div>
                 <p className="mt-1 text-sm text-ink/80">{t.desc}</p>
               </div>
             </div>
@@ -214,23 +345,31 @@ export default function Home() {
 
       {/* Phrases concrètes par rôle */}
       <section>
-        <h2 className="text-2xl font-extrabold md:text-3xl">
-          Des phrases concrètes, par rôle
-        </h2>
+        <h2 className="text-2xl font-extrabold md:text-3xl">Des phrases concrètes, par rôle</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
           Ce que chaque personne peut dire de la plateforme.
         </p>
+
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {personas.map((p) => (
             <blockquote
               key={p.role}
-              className="rounded-2xl border border-brand-100 bg-white/95 p-5 shadow-sm"
+              className="relative rounded-2xl border border-brand-100 bg-white p-5 pl-6 shadow-sm transition hover:border-brand-300 hover:shadow-md"
             >
-              <span className="inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
+              <span
+                aria-hidden="true"
+                className="absolute left-2 top-3 font-serif text-4xl leading-none text-brand-200"
+              >
+                “
+              </span>
+              <span className="inline-block rounded-full bg-brand-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-700">
                 {p.role}
               </span>
               <p className="mt-3 text-ink/90">« {p.quote} »</p>
-              <footer className="mt-3 text-sm font-semibold text-ink/70">
+              <footer className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink/70">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                  {p.name.charAt(0)}
+                </span>
                 — {p.name}
               </footer>
             </blockquote>
@@ -239,19 +378,23 @@ export default function Home() {
       </section>
 
       {/* CTA final */}
-      <section className="rounded-3xl bg-brand-700 p-8 text-center text-white shadow-lg md:p-10">
-        <h2 className="text-2xl font-extrabold md:text-3xl">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-brand-700 p-8 text-center text-white shadow-xl md:p-10">
+        <div className="pointer-events-none absolute -left-10 top-0 h-32 w-32 rounded-full bg-white/10 blur-xl" />
+        <div className="pointer-events-none absolute -right-10 bottom-0 h-32 w-32 rounded-full bg-white/10 blur-xl" />
+
+        <h2 className="relative text-2xl font-extrabold md:text-3xl">
           Prêt à confier une mission au pays ?
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-white/90">
-          Publiez votre demande en moins de 3 minutes. Aucun numéro échangé, paiement
-          libéré après confirmation.
+        <p className="relative mx-auto mt-2 max-w-xl text-white/90">
+          Publiez votre demande en moins de 3 minutes. Aucun numéro échangé, paiement libéré
+          après confirmation.
         </p>
         <Link
           to={ctaLink}
-          className="mt-6 inline-block rounded-xl bg-white px-6 py-3 font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
+          className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-brand-700 shadow-md transition hover:-translate-y-0.5 hover:bg-brand-50"
         >
           {ctaLabel}
+          <span className="material-symbols-rounded text-lg">arrow_forward</span>
         </Link>
       </section>
     </div>
