@@ -1,0 +1,78 @@
+@startuml
+title Relais Diaspora — Publication, offres et attribution d'une mission
+autonumber
+skinparam shadowing false
+
+actor Client
+actor Intervenant
+participant "Frontend" as Front
+participant "API REST v1" as API
+participant "DemandeController" as DemandeController
+participant "OffreController" as OffreController
+database "Base de données" as DB
+
+Client -> Front : Remplit et publie une demande
+Front -> API : POST /api/v1/requests\n(données + délai souhaité)
+API -> DemandeController : store()
+DemandeController -> DemandeController : Valider les champs\net détecter les contacts
+alt Demande valide
+  DemandeController -> DB : INSERT demandes
+  DB --> DemandeController : demande créée
+  DemandeController --> API : 201 + détail demande
+  API --> Front : Demande publiée
+  Front --> Client : Affiche le détail
+else Données invalides ou contact détecté
+  DemandeController --> API : 422 + erreurs
+  API --> Front : Erreur de validation
+  Front --> Client : Affiche les erreurs
+end
+
+Intervenant -> Front : Consulte les demandes publiées
+Front -> API : GET /api/v1/requests
+API -> DemandeController : index()
+DemandeController -> DB : SELECT demandes publiées
+DB --> DemandeController : liste des demandes
+DemandeController --> API : 200 + demandes
+API --> Front : Liste affichée
+
+Intervenant -> Front : Soumet prix, délai et message
+Front -> API : POST /api/v1/requests/{id}/offers
+API -> OffreController : store()
+OffreController -> OffreController : Autoriser l'intervenant,\nvalider et vérifier le budget
+alt Offre valide
+  OffreController -> DB : INSERT offres (statut proposée)
+  DB --> OffreController : offre créée
+  OffreController --> API : 201 + offre
+  API --> Front : Offre envoyée
+  Front --> Intervenant : Confirmation
+else Offre refusée par validation ou budget
+  OffreController --> API : 403 / 422
+  API --> Front : Erreur
+  Front --> Intervenant : Affiche l'erreur
+end
+
+Client -> Front : Ouvre le détail de sa demande
+Front -> API : GET /api/v1/requests/{id}
+API -> DemandeController : show()
+DemandeController -> DemandeController : Vérifier le propriétaire
+DemandeController -> DB : SELECT demande + offres + pseudonymes
+DB --> DemandeController : demande et offres
+DemandeController --> API : 200 + demande.offres[]
+API --> Front : Détail et offres reçues
+Front --> Client : Affiche prix, délai,\npseudonyme et message
+
+Client -> Front : Choisit une offre
+Front -> API : POST /api/v1/offers/{offre}/accept
+API -> OffreController : accept()
+OffreController -> OffreController : Autoriser le client propriétaire
+OffreController -> DB : BEGIN; verrouiller offre et demande
+OffreController -> DB : Vérifier statuts puis accepter l'offre
+OffreController -> DB : Refuser les autres offres proposées
+OffreController -> DB : Créer la mission attribuée
+OffreController -> DB : COMMIT
+DB --> OffreController : mission créée
+OffreController --> API : 200 + mission_id
+API --> Front : Attribution confirmée
+Front --> Client : Ouvre le suivi de mission
+Front --> Intervenant : Mission attribuée
+@enduml

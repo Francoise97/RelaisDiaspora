@@ -1,0 +1,207 @@
+@startuml
+title Relais Diaspora — MLD relationnel (Merise)
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "UTILISATEUR" as U {
+  * id : BIGINT <<PK>>
+  --
+  email : VARCHAR <<UQ>>
+  password : VARCHAR
+  pseudo : VARCHAR(50) <<UQ>>
+  role : ENUM
+  statut_compte : ENUM
+  telephone : VARCHAR(20) NULL
+  piece_identite_id : BIGINT NULL <<FK>>
+  email_verified_at : TIMESTAMP NULL
+  remember_token : VARCHAR NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "FICHIERS" as F {
+  * id : BIGINT <<PK>>
+  --
+  nom_original : VARCHAR NULL
+  chemin : VARCHAR
+  type_mime : VARCHAR(100) NULL
+  taille : UNSIGNED INT NULL
+  hash_sha256 : VARCHAR(64) NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "DEMANDES" as D {
+  * id : BIGINT <<PK>>
+  --
+  client_id : BIGINT <<FK>>
+  type_demande : ENUM
+  titre : VARCHAR(200)
+  description : TEXT NULL
+  budget_plafond : UNSIGNED INT NULL
+  lieu : TEXT
+  delai_souhaite : TIMESTAMP NULL
+  statut_demande : ENUM
+  donnees_specifiques : JSON NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "OFFRES" as O {
+  * id : BIGINT <<PK>>
+  --
+  demande_id : BIGINT <<FK>>
+  intervenant_id : BIGINT <<FK>>
+  prix_propose : UNSIGNED INT
+  delai_propose : TIMESTAMP NULL
+  message : TEXT NULL
+  statut_offre : ENUM
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "MISSIONS" as M {
+  * id : BIGINT <<PK>>
+  --
+  demande_id : BIGINT <<FK, UQ>>
+  offre_id : BIGINT <<FK, UQ>>
+  intervenant_id : BIGINT <<FK>>
+  statut_mission : ENUM
+  code_remise : VARCHAR(8) <<UQ>>
+  date_debut : TIMESTAMP NULL
+  date_cloture : TIMESTAMP NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "ETAPES" as E {
+  * id : BIGINT <<PK>>
+  --
+  mission_id : BIGINT <<FK>>
+  type_etape : VARCHAR(30)
+  description : TEXT NULL
+  photo_id : BIGINT NULL <<FK>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "MESSAGES" as MSG {
+  * id : BIGINT <<PK>>
+  --
+  mission_id : BIGINT <<FK>>
+  expediteur_id : BIGINT <<FK>>
+  contenu : TEXT
+  contenu_filtre : TEXT NULL
+  score_detection : DECIMAL(5,2) NULL
+  est_bloque : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "PAIEMENTS" as P {
+  * id : BIGINT <<PK>>
+  --
+  mission_id : BIGINT <<FK, UQ>>
+  montant : UNSIGNED INT
+  statut_paiement : ENUM
+  reference_externe : VARCHAR(100) NULL
+  reference_versement : VARCHAR(100) NULL
+  code_confirmation_hash : VARCHAR NULL
+  code_confirmation_encrypted : TEXT NULL
+  confirmation_client_at : TIMESTAMP NULL
+  confirmation_intervenant_at : TIMESTAMP NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "ECRITURES" as EC {
+  * id : BIGINT <<PK>>
+  --
+  paiement_id : BIGINT <<FK>>
+  type_ecriture : ENUM
+  montant : INT
+  solde_apres : INT NULL
+  created_at : TIMESTAMP
+}
+
+entity "ALERTES" as A {
+  * id : BIGINT <<PK>>
+  --
+  utilisateur_id : BIGINT NULL <<FK>>
+  message_id : BIGINT NULL <<FK>>
+  mission_id : BIGINT NULL <<FK>>
+  type_alerte : VARCHAR(50)
+  niveau : ENUM
+  statut : ENUM
+  traite_at : TIMESTAMP NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "LITIGES" as L {
+  * id : BIGINT <<PK>>
+  --
+  mission_id : BIGINT <<FK>>
+  paiement_id : BIGINT NULL <<FK>>
+  motif : TEXT
+  decision : ENUM NULL
+  responsable_id : BIGINT NULL <<FK>>
+  commentaire : TEXT NULL
+  resolu_at : TIMESTAMP NULL
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "PSP_WEBHOOK_EVENTS" as W {
+  * id : BIGINT <<PK>>
+  --
+  event_id : VARCHAR(100) <<UQ>>
+  paiement_id : BIGINT <<FK>>
+  type : VARCHAR(30)
+  payload_hash : VARCHAR(64)
+  processed_at : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+F o|--o{ U : piece_identite_id
+U ||--o{ D : client_id
+D ||--o{ O : demande_id
+U ||--o{ O : intervenant_id
+D ||--o| M : demande_id
+O ||--o| M : offre_id
+U ||--o{ M : intervenant_id
+M ||--o{ E : mission_id
+F o|--o{ E : photo_id
+M ||--o{ MSG : mission_id
+U ||--o{ MSG : expediteur_id
+M ||--o| P : mission_id
+P ||--o{ EC : paiement_id
+U o|--o{ A : utilisateur_id
+MSG o|--o{ A : message_id
+M o|--o{ A : mission_id
+M ||--o{ L : mission_id
+P o|--o{ L : paiement_id
+U o|--o{ L : responsable_id
+P ||--o{ W : paiement_id
+
+note right of O
+  Contrainte unique composite :
+  (demande_id, intervenant_id)
+end note
+
+note right of M
+  demande_id et offre_id sont
+  des clés étrangères uniques.
+end note
+
+note bottom
+  Les tables Laravel d'infrastructure (cache, jobs et jetons Sanctum)
+  ne sont pas représentées dans ce MLD métier.
+  Les migrations contiennent aussi des créations historiques en anglais ;
+  ce modèle correspond aux tables métier françaises utilisées par les modèles
+  et contrôleurs actuels. delai_souhaite est nullable en base mais obligatoire
+  dans la validation API actuelle : il faut harmoniser ces deux règles.
+end note
+@enduml

@@ -1,0 +1,204 @@
+@startuml
+title Relais Diaspora — Diagramme de classes métier
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+
+class Utilisateur {
+  +id: bigint
+  +email: string
+  +password: string
+  +pseudo: string
+  +role: Role
+  +statutCompte: StatutCompte
+  +telephone: string?
+  +pieceIdentiteId: bigint?
+  +isClient(): bool
+  +isIntervenant(): bool
+  +isResponsable(): bool
+}
+
+class Demande {
+  +id: bigint
+  +clientId: bigint
+  +typeDemande: TypeDemande
+  +titre: string
+  +description: text?
+  +budgetPlafond: int?
+  +lieu: text
+  +delaiSouhaite: datetime
+  +statutDemande: string
+  +donneesSpecifiques: json?
+}
+
+class Offre {
+  +id: bigint
+  +demandeId: bigint
+  +intervenantId: bigint
+  +prixPropose: int
+  +delaiPropose: datetime?
+  +message: text?
+  +statutOffre: string
+}
+
+class Mission {
+  +id: bigint
+  +demandeId: bigint
+  +offreId: bigint
+  +intervenantId: bigint
+  +statutMission: string
+  +codeRemise: string
+  +dateDebut: datetime?
+  +dateCloture: datetime?
+  +isParticipant(user): bool
+}
+
+class Etape {
+  +id: bigint
+  +missionId: bigint
+  +typeEtape: string
+  +description: text?
+  +photoId: bigint?
+}
+
+class Message {
+  +id: bigint
+  +missionId: bigint
+  +expediteurId: bigint
+  +contenu: text
+  +contenuFiltre: text?
+  +scoreDetection: decimal?
+  +estBloque: bool
+}
+
+class Fichier {
+  +id: bigint
+  +nomOriginal: string?
+  +chemin: string
+  +typeMime: string?
+  +taille: int?
+  +hashSha256: string?
+}
+
+class Paiement {
+  +id: bigint
+  +missionId: bigint
+  +montant: int
+  +statutPaiement: StatutPaiement
+  +referenceExterne: string?
+  +referenceVersement: string?
+  +codeConfirmationHash: string?
+  +confirmationClientAt: datetime?
+  +confirmationIntervenantAt: datetime?
+}
+
+class Ecriture {
+  +id: bigint
+  +paiementId: bigint
+  +typeEcriture: string
+  +montant: int
+  +soldeApres: int?
+  +createdAt: datetime
+}
+
+class Alerte {
+  +id: bigint
+  +utilisateurId: bigint?
+  +messageId: bigint?
+  +missionId: bigint?
+  +typeAlerte: string
+  +niveau: string
+  +statut: string
+  +traiteAt: datetime?
+}
+
+class Litige {
+  +id: bigint
+  +missionId: bigint
+  +paiementId: bigint?
+  +motif: text
+  +decision: string?
+  +responsableId: bigint?
+  +commentaire: text?
+  +resoluAt: datetime?
+}
+
+class EvenementWebhookPsp {
+  +id: bigint
+  +eventId: string
+  +paiementId: bigint
+  +type: string
+  +payloadHash: string
+  +processedAt: datetime
+}
+
+enum Role {
+  client
+  intervenant
+  responsable
+  admin
+}
+
+enum StatutCompte {
+  en_attente
+  valide
+  restreint
+  bloque
+}
+
+enum TypeDemande {
+  course
+  service
+  maison
+  construction
+}
+
+enum StatutPaiement {
+  initie
+  attente_fonds
+  sequestre
+  versement_envoye
+  attente_confirmation
+  cloture
+  litige
+  echec
+  rembourse
+}
+
+Utilisateur --> Role
+Utilisateur --> StatutCompte
+Demande --> TypeDemande
+Paiement --> StatutPaiement
+
+Utilisateur "1" -- "0..*" Demande : publie
+Utilisateur "1" -- "0..*" Offre : propose
+Demande "1" -- "0..*" Offre : reçoit
+Demande "1" -- "0..1" Mission : donne lieu à
+Offre "1" -- "0..1" Mission : est retenue pour
+Utilisateur "1" -- "0..*" Mission : intervient sur
+Mission "1" -- "0..*" Etape : comprend
+Mission "1" -- "0..*" Message : contient
+Utilisateur "1" -- "0..*" Message : expédie
+Fichier "0..1" -- "0..*" Utilisateur : pièce d'identité
+Fichier "0..1" -- "0..*" Etape : preuve photo
+Mission "1" -- "0..1" Paiement : est réglée par
+Paiement "1" -- "0..*" Ecriture : journalise
+Mission "1" -- "0..*" Litige : peut avoir
+Paiement "0..1" -- "0..*" Litige : concerne
+Utilisateur "0..1" -- "0..*" Litige : responsable
+Utilisateur "0..1" -- "0..*" Alerte : concerne
+Mission "0..1" -- "0..*" Alerte : concerne
+Message "0..1" -- "0..*" Alerte : déclenche
+Paiement "1" -- "0..*" EvenementWebhookPsp : reçoit
+
+note bottom of Offre
+  Contrainte unique en base :
+  (demande_id, intervenant_id)
+end note
+
+note bottom of Mission
+  demande_id et offre_id sont uniques :
+  une demande et une offre ne peuvent
+  produire qu'une seule mission.
+end note
+@enduml

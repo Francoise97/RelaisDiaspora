@@ -1,0 +1,94 @@
+@startuml
+title Relais Diaspora — Diagramme de cas d'utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Client
+actor Intervenant
+actor "Modérateur" as Moderateur
+actor "Responsable de modération" as Responsable
+actor Administrateur as Admin
+actor "Prestataire de paiement (PSP)" as PSP
+
+Responsable --|> Moderateur
+Admin --|> Moderateur
+
+rectangle "Relais Diaspora" {
+  usecase "Créer un compte" as UC_Register
+  usecase "Se connecter" as UC_Login
+  usecase "Se déconnecter" as UC_Logout
+
+  usecase "Consulter les demandes" as UC_Browse
+  usecase "Publier une demande" as UC_CreateRequest
+  usecase "Consulter le détail\nd'une demande" as UC_RequestDetail
+  usecase "Proposer une offre" as UC_Offer
+  usecase "Consulter les offres reçues" as UC_ReceivedOffers
+  usecase "Accepter une offre" as UC_AcceptOffer
+
+  usecase "Suivre une mission" as UC_TrackMission
+  usecase "Ajouter une étape\net une preuve" as UC_AddStep
+  usecase "Échanger des messages" as UC_Message
+  usecase "Initier le paiement" as UC_InitPayment
+  usecase "Confirmer la remise" as UC_ConfirmDelivery
+  usecase "Confirmer la réception\ndu versement" as UC_ConfirmPayout
+  usecase "Ouvrir un litige" as UC_OpenDispute
+
+  usecase "Consulter les alertes" as UC_ViewAlerts
+  usecase "Traiter une alerte" as UC_HandleAlert
+  usecase "Consulter les litiges" as UC_ViewDisputes
+  usecase "Résoudre un litige" as UC_ResolveDispute
+  usecase "Notifier le résultat\nd'un paiement" as UC_Webhook
+}
+
+Client --> UC_Register
+Client --> UC_Login
+Client --> UC_Logout
+Client --> UC_Browse
+Client --> UC_CreateRequest
+Client --> UC_RequestDetail
+Client --> UC_ReceivedOffers
+Client --> UC_AcceptOffer
+Client --> UC_TrackMission
+Client --> UC_Message
+Client --> UC_InitPayment
+Client --> UC_ConfirmDelivery
+Client --> UC_OpenDispute
+
+Intervenant --> UC_Register
+Intervenant --> UC_Login
+Intervenant --> UC_Logout
+Intervenant --> UC_Browse
+Intervenant --> UC_RequestDetail
+Intervenant --> UC_Offer
+Intervenant --> UC_TrackMission
+Intervenant --> UC_AddStep
+Intervenant --> UC_Message
+Intervenant --> UC_ConfirmPayout
+Intervenant --> UC_OpenDispute
+
+Moderateur --> UC_Login
+Moderateur --> UC_ViewAlerts
+Moderateur --> UC_HandleAlert
+Moderateur --> UC_ViewDisputes
+Moderateur --> UC_ResolveDispute
+
+PSP --> UC_Webhook
+
+UC_CreateRequest ..> UC_Login : <<include>>
+UC_Offer ..> UC_Login : <<include>>
+UC_AcceptOffer ..> UC_ReceivedOffers : <<extend>>
+UC_AddStep ..> UC_TrackMission : <<extend>>
+UC_Message ..> UC_TrackMission : <<extend>>
+UC_InitPayment ..> UC_TrackMission : <<extend>>
+UC_ConfirmDelivery ..> UC_TrackMission : <<extend>>
+UC_ConfirmPayout ..> UC_TrackMission : <<extend>>
+UC_OpenDispute ..> UC_TrackMission : <<extend>>
+UC_HandleAlert ..> UC_ViewAlerts : <<extend>>
+UC_ResolveDispute ..> UC_ViewDisputes : <<extend>>
+
+note bottom of UC_ReceivedOffers
+  Les offres sont visibles par le client propriétaire
+  de la demande.
+end note
+@enduml

@@ -1,0 +1,179 @@
+@startuml
+title Relais Diaspora — MCD (Merise)
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity UTILISATEUR {
+  * id_utilisateur
+  --
+  email
+  mot_de_passe
+  pseudo
+  role
+  statut_compte
+  telephone
+  email_verified_at
+  created_at
+  updated_at
+}
+
+entity FICHIER {
+  * id_fichier
+  --
+  nom_original
+  chemin
+  type_mime
+  taille
+  hash_sha256
+  created_at
+  updated_at
+}
+
+entity DEMANDE {
+  * id_demande
+  --
+  type_demande
+  titre
+  description
+  budget_plafond
+  lieu
+  delai_souhaite
+  statut_demande
+  donnees_specifiques
+  created_at
+  updated_at
+}
+
+entity OFFRE {
+  * id_offre
+  --
+  prix_propose
+  delai_propose
+  message
+  statut_offre
+  created_at
+  updated_at
+}
+
+entity MISSION {
+  * id_mission
+  --
+  statut_mission
+  code_remise
+  date_debut
+  date_cloture
+  created_at
+  updated_at
+}
+
+entity ETAPE {
+  * id_etape
+  --
+  type_etape
+  description
+  created_at
+  updated_at
+}
+
+entity MESSAGE {
+  * id_message
+  --
+  contenu
+  contenu_filtre
+  score_detection
+  est_bloque
+  created_at
+  updated_at
+}
+
+entity PAIEMENT {
+  * id_paiement
+  --
+  montant
+  statut_paiement
+  reference_externe
+  reference_versement
+  code_confirmation_hash
+  code_confirmation_encrypted
+  confirmation_client_at
+  confirmation_intervenant_at
+  created_at
+  updated_at
+}
+
+entity ECRITURE {
+  * id_ecriture
+  --
+  type_ecriture
+  montant
+  solde_apres
+  created_at
+}
+
+entity ALERTE {
+  * id_alerte
+  --
+  type_alerte
+  niveau
+  statut
+  traite_at
+  created_at
+  updated_at
+}
+
+entity LITIGE {
+  * id_litige
+  --
+  motif
+  decision
+  commentaire
+  resolu_at
+  created_at
+  updated_at
+}
+
+entity EVENEMENT_WEBHOOK_PSP {
+  * id_evenement
+  --
+  event_id
+  type
+  payload_hash
+  processed_at
+  created_at
+  updated_at
+}
+
+UTILISATEUR ||--o{ DEMANDE : publie
+UTILISATEUR ||--o{ OFFRE : propose
+DEMANDE ||--o{ OFFRE : reçoit
+DEMANDE ||--o| MISSION : attribue
+OFFRE ||--o| MISSION : sélectionnée
+UTILISATEUR ||--o{ MISSION : intervient
+MISSION ||--o{ ETAPE : comprend
+MISSION ||--o{ MESSAGE : contient
+UTILISATEUR ||--o{ MESSAGE : expédie
+FICHIER o|--o{ UTILISATEUR : pièce_identité
+FICHIER o|--o{ ETAPE : photo_preuve
+MISSION ||--o| PAIEMENT : paiement
+PAIEMENT ||--o{ ECRITURE : journalise
+MISSION ||--o{ LITIGE : fait_objet
+PAIEMENT o|--o{ LITIGE : concerne
+UTILISATEUR o|--o{ LITIGE : responsable
+UTILISATEUR o|--o{ ALERTE : utilisateur_concerné
+MESSAGE o|--o{ ALERTE : message_concerné
+MISSION o|--o{ ALERTE : mission_concernée
+PAIEMENT ||--o{ EVENEMENT_WEBHOOK_PSP : reçoit
+
+note bottom of OFFRE
+  Règle d'unicité métier :
+  un intervenant ne propose qu'une offre
+  par demande.
+end note
+
+note bottom of MISSION
+  Une demande et une offre retenue
+  ne peuvent chacune être liées
+  qu'à une seule mission.
+end note
+@enduml
