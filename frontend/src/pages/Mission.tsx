@@ -1,3 +1,4 @@
+import CallPanel from '../components/CallPanel'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
@@ -120,13 +121,12 @@ export default function Mission() {
                   <li key={code} className="flex items-center gap-3 py-1.5">
                     <span
                       aria-hidden
-                      className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
-                        done
+                      className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${done
                           ? 'bg-brand-600 text-white'
                           : now
                             ? 'border-4 border-brand-600 bg-white'
                             : 'border-2 border-ink/30'
-                      }`}
+                        }`}
                     >
                       {done ? '✓' : ''}
                     </span>
@@ -201,6 +201,7 @@ export default function Mission() {
       </div>
 
       <Card>
+        <CallPanel missionId={id} />
         <h2 className="text-lg font-bold">Messages</h2>
 
         <p className="text-xs text-ink/60">
@@ -234,11 +235,10 @@ export default function Mission() {
           {messages.data?.slice().reverse().map((message) => (
             <li
               key={message.id}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-                message.sender_id === user?.id
+              className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.sender_id === user?.id
                   ? 'ml-auto bg-brand-600 text-white'
                   : 'bg-brand-50'
-              }`}
+                }`}
             >
               {message.blocked ? (
                 <em>Message bloqué : il contenait des coordonnées.</em>
