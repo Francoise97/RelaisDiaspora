@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AuthController extends Controller
+{
+    public function login(Request $request)
+    {
+        // 1. On vérifie que les champs sont bien remplis
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        // 2. On tente de connecter l'utilisateur
+        if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+            // 3. On génère le jeton magique (Sanctum)
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return response()->json([
+                'token' => $token,
+                'user' => $user
+            ]);
+        }
+
+        // Si ça échoue, on renvoie une erreur 401
+        return response()->json(['message' => 'Identifiants incorrects'], 401);
+    }
+}
