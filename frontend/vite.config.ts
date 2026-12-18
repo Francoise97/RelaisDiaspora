@@ -18,26 +18,38 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
+        id: '/',
         name: 'Relais Diaspora',
         short_name: 'Relais',
         description: 'Commandez et suivez des missions au pays',
+        lang: 'fr',
+        scope: '/',
+        start_url: '/',
+        display: 'standalone',
         theme_color: '#0f5132',
         background_color: '#fffaf0',
-        display: 'standalone',
-        start_url: '/',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
       workbox: {
         navigateFallback: '/index.html',
-        runtimeCaching: [{
-          // marche en local et une fois déployé : toute URL contenant /api/v1/
-          urlPattern: ({ url }) => url.pathname.includes('/api/v1/'),
-          handler: 'NetworkFirst',
-          options: { cacheName: 'api-cache', networkTimeoutSeconds: 3 },
-        }],
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [
+          {
+            // cache uniquement les GET /api/v1/... qui répondent 200
+            urlPattern: ({ url }) => url.pathname.includes('/api/v1/'),
+            handler: 'NetworkFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'api-cache',
+              networkTimeoutSeconds: 3,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
+            },
+          },
+        ],
       },
     }),
   ],
