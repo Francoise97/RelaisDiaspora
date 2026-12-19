@@ -263,6 +263,7 @@ export default function Layout() {
       </header>
 
       <main
+        id="main-content"
         className={
           pathname === '/'
             ? `relative z-10 mx-auto max-w-5xl px-4 py-8 ${user ? 'pb-28 md:pb-8' : ''}`
