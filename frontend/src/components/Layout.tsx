@@ -1,4 +1,4 @@
-﻿
+
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BackgroundCarousel from './BackgroundCarousel'
@@ -65,6 +65,7 @@ function AdminLayout({
 
   return (
     <div className="min-h-screen bg-[#F3F5F9] text-[#14243A] md:flex">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Aller au contenu principal</a>
       <aside className="flex w-full flex-col bg-[#14243A] text-white md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-64">
         <Link
           to="/admin"
@@ -169,7 +170,7 @@ function AdminLayout({
           </div>
         </header>
 
-        <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
+        <main id="main-content" className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
@@ -225,6 +226,7 @@ export default function Layout() {
 
   return (
     <div className="relative min-h-screen">
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">Aller au contenu principal</a>
       <BackgroundCarousel variant={pathname === '/' ? 'home' : 'page'} />
 
       <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/90 backdrop-blur">
