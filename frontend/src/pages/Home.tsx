@@ -4,27 +4,27 @@ import { useAuth } from '../context/AuthContext'
 const steps = [
   {
     n: 1,
-    title: 'Publier',
-    tag: 'Moins de 3 min',
-    desc: "Décrivez votre mission depuis l'étranger : articles, service, maison ou chantier.",
+    title: 'Publiez',
+    tag: 'En 3 minutes',
+    desc: "Décrivez votre besoin depuis votre téléphone : courses, service, maison ou chantier.",
   },
   {
     n: 2,
-    title: 'Choisir',
-    tag: 'Offres comparées',
-    desc: "Comparez les propositions des intervenants validés et retenez la meilleure.",
+    title: 'Choisissez',
+    tag: 'Offres transparentes',
+    desc: 'Comparez les propositions des intervenants vérifiés et retenez celle qui vous convient.',
   },
   {
     n: 3,
-    title: 'Suivre',
-    tag: 'Preuves horodatées',
-    desc: 'Chaque étape est déclarée avec photos et preuves consultables en temps réel.',
+    title: 'Suivez',
+    tag: 'Photos à l’appui',
+    desc: 'Recevez des nouvelles à chaque étape, avec photos et détails horodatés.',
   },
   {
     n: 4,
-    title: 'Confirmer',
-    tag: 'Code à usage unique',
-    desc: "Le paiement n'est libéré qu'après réception du code de remise par le client.",
+    title: 'Validez',
+    tag: 'Code personnel',
+    desc: 'Confirmez la réception avec votre code : le paiement est alors débloqué.',
   },
 ]
 
@@ -32,15 +32,15 @@ const missionTypes = [
   {
     icon: 'shopping_cart',
     title: 'Courses',
-    desc: "Liste d'articles, budget plafond, lieu de livraison et reçu d'achat.",
-    tags: ['Budget plafond', "Reçu d'achat"],
+    desc: "Achetez et faites livrer vos courses avec un budget fixé à l'avance et un reçu justificatif.",
+    tags: ['Budget fixé', 'Reçu fourni'],
     accent: 'border-t-amber-400',
     iconBg: 'bg-amber-50 text-amber-700',
   },
   {
     icon: 'assignment',
     title: 'Services',
-    desc: 'Démarches administratives, rendez-vous et compte rendu détaillé.',
+    desc: 'Démarches administratives, rendez-vous médicaux ou assistance ponctuelle avec compte rendu.',
     tags: ['Rendez-vous', 'Compte rendu'],
     accent: 'border-t-sky-400',
     iconBg: 'bg-sky-50 text-sky-700',
@@ -48,16 +48,16 @@ const missionTypes = [
   {
     icon: 'home',
     title: 'Maison vide',
-    desc: 'Surveillance pendant une période donnée, rapport photo. Adresse révélée après choix.',
-    tags: ['Adresse masquée', 'Rapport photo'],
+    desc: "Faites surveiller votre maison pendant votre absence et recevez un rapport photo. L'adresse reste privée jusqu'à votre choix.",
+    tags: ['Adresse privée', 'Rapport photo'],
     accent: 'border-t-emerald-400',
     iconBg: 'bg-emerald-50 text-emerald-700',
   },
   {
     icon: 'construction',
     title: 'Construction',
-    desc: 'Description des travaux, devis, preuves photo datées et paiement par jalon.',
-    tags: ['Devis', 'Paiement par jalon'],
+    desc: "Suivez l'avancée de vos travaux avec devis, photos datées et paiement par étapes.",
+    tags: ['Devis clair', 'Paiement par étape'],
     accent: 'border-t-orange-400',
     iconBg: 'bg-orange-50 text-orange-700',
   },
@@ -66,19 +66,19 @@ const missionTypes = [
 const trustPoints = [
   {
     icon: 'visibility_off',
-    title: 'Contacts masqués',
+    title: 'Coordonnées protégées',
     badge: 'Automatique',
     desc: 'Aucun numéro ni e-mail visible. Chat et appels intégrés, coordonnées détectées côté serveur.',
   },
   {
     icon: 'lock',
-    title: 'Fonds bloqués',
-    badge: 'Séquestre',
+    title: 'Paiement sécurisé',
+    badge: 'Fonds bloqués',
     desc: "Le paiement reste bloqué jusqu'à confirmation de la réception par le client.",
   },
   {
     icon: 'verified_user',
-    title: 'Intervenants validés',
+    title: 'Intervenants vérifiés',
     badge: 'Validation humaine',
     desc: 'Chaque intervenant est vérifié par un responsable avant de proposer ses services.',
   },
@@ -94,22 +94,22 @@ const comparison = [
   {
     today: "Un proche sert d'intermédiaire",
     risk: 'Dépendance et malentendus',
-    solution: 'Intervenants inscrits, validés et offres comparables.',
+    solution: 'Des intervenants vérifiés et des offres faciles à comparer.',
   },
   {
     today: 'Nouvelles par appels et messages dispersés',
     risk: 'Aucune preuve, aucun historique',
-    solution: 'Étapes horodatées, photos, reçu et code de remise.',
+    solution: 'Chaque étape est datée, illustrée et conservée avec le reçu.',
   },
   {
     today: "L'argent est envoyé avant le travail",
     risk: 'Mission non faite, montant contesté',
-    solution: 'Fonds bloqués puis libérés après confirmation de réception.',
+    solution: 'Le paiement est bloqué puis libéré après confirmation de réception.',
   },
   {
     today: 'Numéros échangés librement',
     risk: 'Harcèlement, transaction hors plateforme',
-    solution: 'Chat et appels intégrés, contacts masqués et détectés.',
+    solution: 'Chat et appels intégrés, coordonnées masquées et détectées.',
   },
 ]
 
@@ -130,7 +130,7 @@ const personas = [
     role: 'Responsable plateforme',
     name: 'Équipe Relais',
     quote:
-      'Je valide les intervenants, je traite les alertes et les litiges ; chaque décision est tracée.',
+      'Je vérifie les intervenants, je traite les alertes et les litiges ; chaque décision est tracée.',
   },
   {
     role: 'Administrateur',
@@ -141,16 +141,16 @@ const personas = [
 ]
 
 const stats = [
-  { value: '405,8 Mds', label: 'FCFA transferts Togo 2024' },
-  { value: '4 types', label: 'de missions disponibles' },
-  { value: '< 3 min', label: 'pour publier une demande' },
-  { value: '0 contact', label: 'exposé sur la plateforme' },
+  { value: '405,8 Mds', label: 'FCFA reçus par le Togo en 2024' },
+  { value: '4 services', label: 'Courses, services, maisons, chantiers' },
+  { value: '3 min', label: 'pour confier une mission' },
+  { value: '0 numéro', label: "échangé entre vous et l'intervenant" },
 ]
 
 export default function Home() {
   const { user } = useAuth()
   const ctaLink = user ? '/requests/new' : '/login'
-  const ctaLabel = user ? 'Publier une demande' : 'Commencer'
+  const ctaLabel = user ? 'Publier ma demande' : 'Confier une mission'
 
   return (
     <div className="space-y-12 rounded-3xl border border-white/70 bg-white/90 p-6 shadow-xl backdrop-blur-md md:space-y-16 md:p-10">
@@ -162,16 +162,17 @@ export default function Home() {
 
           <span className="relative inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/85 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
             <span className="h-2 w-2 rounded-full bg-brand-600" />
-            Depuis l'étranger, agir au pays
+            Depuis l'étranger, le relais au pays
           </span>
 
           <h1 className="relative mt-4 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
-            Organisez une mission en toute confiance.
+            Confiez vos missions au pays, en toute confiance.
           </h1>
 
           <p className="relative mx-auto mt-4 max-w-2xl text-lg text-ink/90">
-            Course, service, maison à surveiller ou suivi de chantier : vos contacts restent
-            privés et le paiement n'est libéré qu'après votre confirmation.
+            Courses, démarches, maison à surveiller ou suivi de chantier : confiez une tâche
+            à un intervenant vérifié et suivez-la étape par étape. Le paiement n'est versé
+            qu'après votre validation.
           </p>
 
           <div className="relative mt-6 flex flex-wrap justify-center gap-3">
@@ -191,9 +192,9 @@ export default function Home() {
           </div>
 
           <div className="relative mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold text-ink/75">
-            <span className="rounded-full bg-white/80 px-3 py-1">✓ Contacts masqués</span>
-            <span className="rounded-full bg-white/80 px-3 py-1">✓ Paiement séquestré</span>
-            <span className="rounded-full bg-white/80 px-3 py-1">✓ Preuves photo datées</span>
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Coordonnées protégées</span>
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Paiement sécurisé</span>
+            <span className="rounded-full bg-white/80 px-3 py-1">✓ Preuves en photos</span>
           </div>
 
           <dl className="relative mt-8 grid grid-cols-2 gap-3 border-t border-brand-100 pt-5 md:grid-cols-4">
@@ -213,7 +214,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-extrabold md:text-3xl">Comment ça marche</h2>
             <p className="mt-2 max-w-2xl text-ink/80">
-              Quatre étapes claires, de la publication à la confirmation de réception.
+              De l'idée au paiement, chaque étape est claire et sécurisée.
             </p>
           </div>
         </div>
@@ -244,7 +245,7 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">Quatre types de missions</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Un seul moteur de demandes, adapté à chaque besoin au pays.
+          Un parcours simple, adapté à chaque besoin au pays.
         </p>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -280,7 +281,7 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">Ce qui change avec Relais Diaspora</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Les difficultés concrètes de la diaspora et la réponse apportée par la plateforme.
+          Fini les intermédiaires et les mauvaises surprises : gardez le contrôle à chaque étape.
         </p>
 
         <div className="mt-6 space-y-3">
@@ -314,7 +315,7 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">La confiance par défaut</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Ce qui protège le client, l'intervenant et la plateforme à chaque étape.
+          Vos échanges et votre argent sont protégés du début à la fin.
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -347,7 +348,7 @@ export default function Home() {
       <section>
         <h2 className="text-2xl font-extrabold md:text-3xl">Des phrases concrètes, par rôle</h2>
         <p className="mt-2 max-w-2xl text-ink/80">
-          Ce que chaque personne peut dire de la plateforme.
+          Ce que chacun peut dire de son expérience sur la plateforme.
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -383,11 +384,11 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-10 bottom-0 h-32 w-32 rounded-full bg-white/10 blur-xl" />
 
         <h2 className="relative text-2xl font-extrabold md:text-3xl">
-          Prêt à confier une mission au pays ?
+          Besoin d'un coup de main au pays ?
         </h2>
         <p className="relative mx-auto mt-2 max-w-xl text-white/90">
           Publiez votre demande en moins de 3 minutes. Aucun numéro échangé, paiement libéré
-          après confirmation.
+          uniquement après confirmation.
         </p>
         <Link
           to={ctaLink}
