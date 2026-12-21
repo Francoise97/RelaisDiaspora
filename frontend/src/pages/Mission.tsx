@@ -10,13 +10,24 @@ import PaymentPanel from '../components/PaymentPanel'
 import { Alert, Button, Card, Field } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { nextStepFor, photoRequired, validatePhoto } from '../lib/mission'
-import { STEP_LABELS } from '../lib/types'
+import { STEP_LABELS, type Message, type Mission as MissionType } from '../lib/types'
 
 const TIMELINE = ['attribuee', 'en_cours', 'preuve_deposee', 'en_route', 'livree', 'confirme']
 
+const DEMO_MISSION = {
+  status: 'en_cours',
+  delivery_code: 'DEMO1234',
+  steps: [],
+} as unknown as MissionType
+
+const DEMO_MESSAGES = [
+  { id: 1, sender_id: 1, display_body: 'Bonjour, où en est ma commande ?', blocked: false },
+  { id: 2, sender_id: 2, display_body: 'Bonjour, je suis en route vers le marché.', blocked: false },
+] as unknown as Message[]
+
 export default function Mission() {
   const { id = '' } = useParams()
-  const { user } = useAuth()
+  const { user, isDemo } = useAuth()
   const queryClient = useQueryClient()
   const [messageBody, setMessageBody] = useState('')
   const [description, setDescription] = useState('')
@@ -55,11 +66,12 @@ export default function Mission() {
     },
   })
 
-  const current = mission.data ? TIMELINE.indexOf(mission.data.status) : -1
+  const effective = mission.data ?? (isDemo ? DEMO_MISSION : undefined)
+  const effectiveMessages = messages.data ?? (isDemo ? DEMO_MESSAGES : undefined)
 
-  // Règle du backend : seul l'intervenant déclare les étapes ; le client confirme avec son code de remise
-  // (voir DeliveryPanel), il n'a donc aucun bouton de progression ici.
-  const next = mission.isSuccess ? nextStepFor(user?.role, mission.data.status) : null
+  const current = effective ? TIMELINE.indexOf(effective.status) : -1
+
+  const next = effective && !isDemo ? nextStepFor(user?.role, effective.status) : null
 
   function submitStep(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -90,191 +102,199 @@ export default function Mission() {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="space-y-6">
-        <Card>
-          <h1 className="text-2xl font-extrabold">
-            Suivi de mission #{id}
-          </h1>
+    <>
+      {isDemo && (
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+          Mode démonstration : les données affichées sont fictives et ne viennent pas du serveur.
+        </p>
+      )}
 
-          {mission.isPending && (
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-6">
+          <Card>
+            <h1 className="text-2xl font-extrabold">
+              Suivi de mission #{id}
+            </h1>
+
+            {mission.isPending && !isDemo && (
+              <p className="mt-3 text-sm text-ink/60" role="status">
+                Chargement de la mission...
+              </p>
+            )}
+
+            {mission.isError && !isDemo && (
+              <div className="mt-3">
+                <Alert>
+                  Impossible de charger la mission : {errorMessage(mission.error)}
+                </Alert>
+              </div>
+            )}
+
+            {effective && (
+              <ol className="mt-4 space-y-1">
+                {TIMELINE.map((code, index) => {
+                  const done = current >= 0 && index < current
+                  const now = index === current
+
+                  return (
+                    <li key={code} className="flex items-center gap-3 py-1.5">
+                      <span
+                        aria-hidden
+                        className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${done
+                            ? 'bg-brand-600 text-white'
+                            : now
+                              ? 'border-4 border-brand-600 bg-white'
+                              : 'border-2 border-ink/30'
+                          }`}
+                      >
+                        {done ? '✓' : ''}
+                      </span>
+
+                      <span className={now ? 'font-bold' : done ? '' : 'text-ink/60'}>
+                        {STEP_LABELS[code]}
+                      </span>
+
+                      {now && (
+                        <span className="ml-auto text-xs font-semibold text-brand-600">
+                          En cours
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+
+            {step.error && (
+              <div className="mt-3">
+                <Alert>{errorMessage(step.error)}</Alert>
+              </div>
+            )}
+
+            {next && (
+              <form onSubmit={submitStep} className="mt-4 space-y-3">
+                <Field label="Commentaire (facultatif)">
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={2000}
+                    rows={2}
+                  />
+                </Field>
+
+                <Field label={photoRequired(next) ? 'Photo de preuve (jpg ou png, 5 Mo max)' : 'Photo (facultatif, jpg ou png, 5 Mo max)'}>
+                  <input
+                    key={fileKey}
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    onChange={(e) => {
+                      setPhoto(e.target.files?.[0] ?? null)
+                      setFormError(null)
+                    }}
+                  />
+                </Field>
+
+                {formError && <Alert>{formError}</Alert>}
+
+                <Button type="submit" disabled={step.isPending} className="w-full">
+                  {`Déclarer : ${STEP_LABELS[next]}`}
+                </Button>
+              </form>
+            )}
+          </Card>
+
+          {effective && (
+            <>
+              <MissionHistory steps={effective.steps} />
+
+              <DeliveryPanel
+                missionId={id}
+                status={effective.status}
+                role={user?.role}
+                code={effective.delivery_code}
+              />
+            </>
+          )}
+
+          <PaymentPanel missionId={id} missionStatus={effective?.status} />
+        </div>
+
+        <Card>
+          <CallPanel missionId={id} />
+          <h2 className="text-lg font-bold">Messages</h2>
+
+          <p className="text-xs text-ink/60">
+            Les numéros et e-mails sont bloqués automatiquement.
+          </p>
+
+          {messages.isPending && !isDemo && (
             <p className="mt-3 text-sm text-ink/60" role="status">
-              Chargement de la mission...
+              Chargement des messages...
             </p>
           )}
 
-          {mission.isError && (
+          {messages.isError && !isDemo && (
             <div className="mt-3">
               <Alert>
-                Impossible de charger la mission : {errorMessage(mission.error)}
+                Impossible de charger les messages : {errorMessage(messages.error)}
               </Alert>
             </div>
           )}
 
-          {mission.isSuccess && (
-            <ol className="mt-4 space-y-1">
-              {TIMELINE.map((code, index) => {
-                const done = current >= 0 && index < current
-                const now = index === current
-
-                return (
-                  <li key={code} className="flex items-center gap-3 py-1.5">
-                    <span
-                      aria-hidden
-                      className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${done
-                          ? 'bg-brand-600 text-white'
-                          : now
-                            ? 'border-4 border-brand-600 bg-white'
-                            : 'border-2 border-ink/30'
-                        }`}
-                    >
-                      {done ? '✓' : ''}
-                    </span>
-
-                    <span className={now ? 'font-bold' : done ? '' : 'text-ink/60'}>
-                      {STEP_LABELS[code]}
-                    </span>
-
-                    {now && (
-                      <span className="ml-auto text-xs font-semibold text-brand-600">
-                        En cours
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
+          {effectiveMessages && effectiveMessages.length === 0 && (
+            <p className="mt-3 text-sm text-ink/60">
+              Aucun message pour le moment. Commencez la conversation.
+            </p>
           )}
 
-          {step.error && (
-            <div className="mt-3">
-              <Alert>{errorMessage(step.error)}</Alert>
+          <ul
+            className="mt-3 max-h-80 space-y-2 overflow-y-auto"
+            aria-live="polite"
+          >
+            {effectiveMessages?.slice().reverse().map((message) => (
+              <li
+                key={message.id}
+                className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.sender_id === user?.id
+                    ? 'ml-auto bg-brand-600 text-white'
+                    : 'bg-brand-50'
+                  }`}
+              >
+                {message.blocked ? (
+                  <em>Message bloqué : il contenait des coordonnées.</em>
+                ) : (
+                  message.display_body
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {send.error && (
+            <div className="mt-2">
+              <Alert>{errorMessage(send.error)}</Alert>
             </div>
           )}
 
-          {next && (
-            <form onSubmit={submitStep} className="mt-4 space-y-3">
-              <Field label="Commentaire (facultatif)">
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  maxLength={2000}
-                  rows={2}
-                />
-              </Field>
-
-              <Field label={photoRequired(next) ? 'Photo de preuve (jpg ou png, 5 Mo max)' : 'Photo (facultatif, jpg ou png, 5 Mo max)'}>
-                <input
-                  key={fileKey}
-                  type="file"
-                  accept="image/jpeg,image/png"
-                  onChange={(e) => {
-                    setPhoto(e.target.files?.[0] ?? null)
-                    setFormError(null)
-                  }}
-                />
-              </Field>
-
-              {formError && <Alert>{formError}</Alert>}
-
-              <Button type="submit" disabled={step.isPending} className="w-full">
-                {`Déclarer : ${STEP_LABELS[next]}`}
-              </Button>
-            </form>
-          )}
-        </Card>
-
-        {mission.isSuccess && (
-          <>
-            <MissionHistory steps={mission.data.steps} />
-
-            <DeliveryPanel
-              missionId={id}
-              status={mission.data.status}
-              role={user?.role}
-              code={mission.data.delivery_code}
+          <form onSubmit={submit} className="mt-3 flex gap-2">
+            <input
+              name="body"
+              value={messageBody}
+              onChange={(e) => setMessageBody(e.target.value)}
+              required
+              maxLength={2000}
+              aria-label="Votre message"
+              placeholder="Écrivez votre message..."
+              className="min-w-0 flex-1 rounded-xl border border-brand-100 px-3 py-2"
             />
-          </>
-        )}
 
-        <PaymentPanel missionId={id} missionStatus={mission.isSuccess ? mission.data.status : undefined} />
-      </div>
-
-      <Card>
-        <CallPanel missionId={id} />
-        <h2 className="text-lg font-bold">Messages</h2>
-
-        <p className="text-xs text-ink/60">
-          Les numéros et e-mails sont bloqués automatiquement.
-        </p>
-
-        {messages.isPending && (
-          <p className="mt-3 text-sm text-ink/60" role="status">
-            Chargement des messages...
-          </p>
-        )}
-
-        {messages.isError && (
-          <div className="mt-3">
-            <Alert>
-              Impossible de charger les messages : {errorMessage(messages.error)}
-            </Alert>
-          </div>
-        )}
-
-        {messages.isSuccess && messages.data.length === 0 && (
-          <p className="mt-3 text-sm text-ink/60">
-            Aucun message pour le moment. Commencez la conversation.
-          </p>
-        )}
-
-        <ul
-          className="mt-3 max-h-80 space-y-2 overflow-y-auto"
-          aria-live="polite"
-        >
-          {messages.data?.slice().reverse().map((message) => (
-            <li
-              key={message.id}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${message.sender_id === user?.id
-                  ? 'ml-auto bg-brand-600 text-white'
-                  : 'bg-brand-50'
-                }`}
+            <Button
+              type="submit"
+              disabled={send.isPending || !messageBody.trim()}
             >
-              {message.blocked ? (
-                <em>Message bloqué : il contenait des coordonnées.</em>
-              ) : (
-                message.display_body
-              )}
-            </li>
-          ))}
-        </ul>
-
-        {send.error && (
-          <div className="mt-2">
-            <Alert>{errorMessage(send.error)}</Alert>
-          </div>
-        )}
-
-        <form onSubmit={submit} className="mt-3 flex gap-2">
-          <input
-            name="body"
-            value={messageBody}
-            onChange={(e) => setMessageBody(e.target.value)}
-            required
-            maxLength={2000}
-            aria-label="Votre message"
-            placeholder="Écrivez votre message..."
-            className="min-w-0 flex-1 rounded-xl border border-brand-100 px-3 py-2"
-          />
-
-          <Button
-            type="submit"
-            disabled={send.isPending || !messageBody.trim()}
-          >
-            {send.isPending ? 'Envoi...' : 'Envoyer'}
-          </Button>
-        </form>
-      </Card>
-    </div>
+              {send.isPending ? 'Envoi...' : 'Envoyer'}
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </>
   )
 }
