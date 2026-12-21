@@ -32,6 +32,7 @@ vi.mock('../context/AuthContext', () => ({
       name: 'Utilisateur test',
       role: mocks.auth.role,
     },
+    isDemo: mocks.auth.isDemo,
   }),
 }))
 
@@ -274,3 +275,18 @@ function renderAndKeep() {
     </QueryClientProvider>,
   )
 }
+
+describe('mode démonstration', () => {
+  it('affiche la mission fictive et le panneau d’appel même si l’API échoue', () => {
+    mocks.auth.isDemo = true
+    mocks.fetchMission.mockRejectedValue(new Error('boom'))
+    mocks.fetchMessages.mockRejectedValue(new Error('boom'))
+    setup()
+
+    expect(screen.getByText(/mode démonstration/i)).toBeInTheDocument()
+    expect(screen.getByText(/suivi de mission #123/i)).toBeInTheDocument()
+    expect(screen.getByText(/appel audio/i)).toBeInTheDocument()
+    expect(screen.queryByText(/impossible de charger la mission/i)).not.toBeInTheDocument()
+    expect(screen.getByText('Bonjour, où en est ma commande ?')).toBeInTheDocument()
+  })
+})
